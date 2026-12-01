@@ -1,0 +1,69 @@
+{
+  "_id": "6365fe6ee7a78348d82756b2",
+  "id": "mesolitica/ms-ontonotes5-augmentation",
+  "author": "mesolitica",
+  "sha": "d1909b5395941509949b1f06ef7229679225330e",
+  "lastModified": "2022-11-05T06:32:45Z",
+  "private": false,
+  "gated": false,
+  "disabled": false,
+  "tags": [
+    "region:us"
+  ],
+  "downloads": 60,
+  "likes": 0,
+  "siblings": [
+    {
+      "rfilename": ".gitattributes",
+      "blobId": "7ff9ba8686a6eb028c02bdc9694c62c234e6c237",
+      "size": 2473
+    },
+    {
+      "rfilename": "augmentation-fac-ontonotes5.json",
+      "blobId": "29a24ecc08bb28b4d725dd42746479e1cb9f090a",
+      "size": 19711347,
+      "lfs": {
+        "sha256": "bd8a2921ef901cfa96a710ac2fd56f8de42ba7e93b13c1ee783148c2bf4780f3",
+        "size": 19711347,
+        "pointerSize": 133
+      }
+    },
+    {
+      "rfilename": "augmentation-gpe-ontonotes5.json",
+      "blobId": "49759ec780c4e1962d75df04a363ae3f8cdd70ee",
+      "size": 4452373
+    },
+    {
+      "rfilename": "augmentation-language-ontonotes5.json",
+      "blobId": "ab20b9370ff2287139050801420bce2928cc85fc",
+      "size": 6443431
+    },
+    {
+      "rfilename": "augmentation-norp-ontonotes5.json",
+      "blobId": "b00bd1f42491e610823ab93fdc19a416ee5aa66c",
+      "size": 34934490,
+      "lfs": {
+        "sha256": "4c323be0297015e55f2dce05823f3aaa237bd04d8f4a7d799cdc461d79a9803f",
+        "size": 34934490,
+        "pointerSize": 133
+      }
+    },
+    {
+      "rfilename": "augmentation-org-ontonotes5.json",
+      "blobId": "da1a7efc3fa3aacd69fb0a025009e2c5824911ec",
+      "size": 38731454,
+      "lfs": {
+        "sha256": "e816a5b2d1d46d81b119334850d9a870af289c289b7003d2991bb75ce8b73376",
+        "size": 38731454,
+        "pointerSize": 133
+      }
+    },
+    {
+      "rfilename": "augmentation-product-ontonotes5.json",
+      "blobId": "5fb09ea9d33cc86aed76ffaf6e6ec661ca01e565",
+      "size": 8057362
+    }
+  ],
+  "createdAt": "2022-11-05T06:10:54Z",
+  "usedStorage": 93377291
+}

@@ -1,0 +1,319 @@
+{
+  "date": "2026-10-16",
+  "extension_version": "0.1.23",
+  "model_sha256": "ac3606bdbb9b7cd5a80bb5a025a0801d9543a8ed0918dc14059ad9ceb4a36ddf",
+  "dataset_sha256": "415355126dc29160cd8395ce465a404d07269276f2ff4f810623c9074615d448",
+  "code_hashes": {
+    "ai-core.mjs": "1c5d40e5050c40d6a2b309f033c7c99acdf54156d3fcae28426e6820c6b9ec03",
+    "safeprompt.js": "120db345371b4f0fceaf97936d2cf15c87cea9b03e4c90a3461e52058ee10267",
+    "ai/tokenizer.json": "b5bd4d95b49136d744df2243dab2182764dc7a7315bf7fe249a45fa9b8f583f9",
+    "ai-worker.js": "ed44c231c841b21005cd69275d509742069e50f6b433451e45257b7cead51b67",
+    "manifest.json": "7e4b9bfce742095862e2fc25cb67cbf0be06d72061776ca40d2589f9635a0967"
+  },
+  "environment": {
+    "node": "v24.19.0",
+    "runtime": "onnxruntime-web 1.20.1 WASM/Node",
+    "threads": 1,
+    "load_ms": 556.3038,
+    "p50_ms": 63.240600000000995,
+    "p95_ms": 102.74259999999981,
+    "first_example_ms": 193.20800000000008
+  },
+  "limitations": [
+    "Synthetic draft labels, no human adjudication",
+    "Test has now been observed; not a blind gold benchmark",
+    "Exact privacy-target spans count mask and review attributes; not pure NER accuracy",
+    "Default corpus mask preserves review attributes; strict mask redacts them. Current runtime always masks detected findings.",
+    "Warnings include existing completeness warnings; a mismatch may be a policy difference",
+    "No Chrome integration test or real-device timing",
+    "No model training or extension changes"
+  ],
+  "groups": {
+    "all": {
+      "rules": {
+        "examples": 264,
+        "tp": 96,
+        "fp": 8,
+        "fn": 192,
+        "precision": 0.9230769230769231,
+        "recall": 0.3333333333333333,
+        "f1": 0.489795918367347,
+        "allow_examples": 119,
+        "false_interruptions": 3,
+        "review_examples": 145,
+        "missed_reviews": 68,
+        "attribute_masks_in_identifier_profile": 18
+      },
+      "hybrid": {
+        "examples": 264,
+        "tp": 174,
+        "fp": 86,
+        "fn": 114,
+        "precision": 0.6692307692307692,
+        "recall": 0.6041666666666666,
+        "f1": 0.635036496350365,
+        "allow_examples": 119,
+        "false_interruptions": 18,
+        "review_examples": 145,
+        "missed_reviews": 12,
+        "attribute_masks_in_identifier_profile": 18
+      }
+    },
+    "train": {
+      "rules": {
+        "examples": 156,
+        "tp": 68,
+        "fp": 5,
+        "fn": 109,
+        "precision": 0.9315068493150684,
+        "recall": 0.384180790960452,
+        "f1": 0.544,
+        "allow_examples": 69,
+        "false_interruptions": 3,
+        "review_examples": 87,
+        "missed_reviews": 35,
+        "attribute_masks_in_identifier_profile": 14
+      },
+      "hybrid": {
+        "examples": 156,
+        "tp": 114,
+        "fp": 54,
+        "fn": 63,
+        "precision": 0.6785714285714286,
+        "recall": 0.6440677966101694,
+        "f1": 0.6608695652173914,
+        "allow_examples": 69,
+        "false_interruptions": 11,
+        "review_examples": 87,
+        "missed_reviews": 3,
+        "attribute_masks_in_identifier_profile": 14
+      }
+    },
+    "dev": {
+      "rules": {
+        "examples": 48,
+        "tp": 18,
+        "fp": 1,
+        "fn": 30,
+        "precision": 0.9473684210526315,
+        "recall": 0.375,
+        "f1": 0.537313432835821,
+        "allow_examples": 21,
+        "false_interruptions": 0,
+        "review_examples": 27,
+        "missed_reviews": 12,
+        "attribute_masks_in_identifier_profile": 3
+      },
+      "hybrid": {
+        "examples": 48,
+        "tp": 28,
+        "fp": 15,
+        "fn": 20,
+        "precision": 0.6511627906976745,
+        "recall": 0.5833333333333334,
+        "f1": 0.6153846153846155,
+        "allow_examples": 21,
+        "false_interruptions": 3,
+        "review_examples": 27,
+        "missed_reviews": 4,
+        "attribute_masks_in_identifier_profile": 3
+      }
+    },
+    "test": {
+      "rules": {
+        "examples": 60,
+        "tp": 10,
+        "fp": 2,
+        "fn": 53,
+        "precision": 0.8333333333333334,
+        "recall": 0.15873015873015872,
+        "f1": 0.26666666666666666,
+        "allow_examples": 29,
+        "false_interruptions": 0,
+        "review_examples": 31,
+        "missed_reviews": 21,
+        "attribute_masks_in_identifier_profile": 1
+      },
+      "hybrid": {
+        "examples": 60,
+        "tp": 32,
+        "fp": 17,
+        "fn": 31,
+        "precision": 0.6530612244897959,
+        "recall": 0.5079365079365079,
+        "f1": 0.5714285714285714,
+        "allow_examples": 29,
+        "false_interruptions": 4,
+        "review_examples": 31,
+        "missed_reviews": 5,
+        "attribute_masks_in_identifier_profile": 1
+      }
+    },
+    "education": {
+      "rules": {
+        "examples": 168,
+        "tp": 51,
+        "fp": 7,
+        "fn": 126,
+        "precision": 0.8793103448275862,
+        "recall": 0.288135593220339,
+        "f1": 0.43404255319148943,
+        "allow_examples": 81,
+        "false_interruptions": 1,
+        "review_examples": 87,
+        "missed_reviews": 44,
+        "attribute_masks_in_identifier_profile": 9
+      },
+      "hybrid": {
+        "examples": 168,
+        "tp": 98,
+        "fp": 61,
+        "fn": 79,
+        "precision": 0.6163522012578616,
+        "recall": 0.5536723163841808,
+        "f1": 0.5833333333333334,
+        "allow_examples": 81,
+        "false_interruptions": 11,
+        "review_examples": 87,
+        "missed_reviews": 3,
+        "attribute_masks_in_identifier_profile": 9
+      }
+    },
+    "daily": {
+      "rules": {
+        "examples": 48,
+        "tp": 34,
+        "fp": 1,
+        "fn": 19,
+        "precision": 0.9714285714285714,
+        "recall": 0.6415094339622641,
+        "f1": 0.7727272727272727,
+        "allow_examples": 19,
+        "false_interruptions": 2,
+        "review_examples": 29,
+        "missed_reviews": 6,
+        "attribute_masks_in_identifier_profile": 3
+      },
+      "hybrid": {
+        "examples": 48,
+        "tp": 45,
+        "fp": 13,
+        "fn": 8,
+        "precision": 0.7758620689655172,
+        "recall": 0.8490566037735849,
+        "f1": 0.8108108108108107,
+        "allow_examples": 19,
+        "false_interruptions": 7,
+        "review_examples": 29,
+        "missed_reviews": 2,
+        "attribute_masks_in_identifier_profile": 3
+      }
+    },
+    "health": {
+      "rules": {
+        "examples": 48,
+        "tp": 11,
+        "fp": 0,
+        "fn": 47,
+        "precision": 1,
+        "recall": 0.1896551724137931,
+        "f1": 0.3188405797101449,
+        "allow_examples": 19,
+        "false_interruptions": 0,
+        "review_examples": 29,
+        "missed_reviews": 18,
+        "attribute_masks_in_identifier_profile": 6
+      },
+      "hybrid": {
+        "examples": 48,
+        "tp": 31,
+        "fp": 12,
+        "fn": 27,
+        "precision": 0.7209302325581395,
+        "recall": 0.5344827586206896,
+        "f1": 0.6138613861386139,
+        "allow_examples": 19,
+        "false_interruptions": 0,
+        "review_examples": 29,
+        "missed_reviews": 7,
+        "attribute_masks_in_identifier_profile": 6
+      }
+    }
+  },
+  "types": {
+    "PERSON": {
+      "gold": 135,
+      "tp": 110,
+      "fp": 84,
+      "fn": 25
+    },
+    "MY_ID": {
+      "gold": 6,
+      "tp": 5,
+      "fp": 0,
+      "fn": 1
+    },
+    "PHONE": {
+      "gold": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "EMAIL": {
+      "gold": 12,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "ADDRESS": {
+      "gold": 5,
+      "tp": 3,
+      "fp": 1,
+      "fn": 2
+    },
+    "SECRET": {
+      "gold": 11,
+      "tp": 8,
+      "fp": 0,
+      "fn": 3
+    },
+    "RECORD_ID": {
+      "gold": 11,
+      "tp": 4,
+      "fp": 0,
+      "fn": 7
+    },
+    "FINANCIAL": {
+      "gold": 9,
+      "tp": 4,
+      "fp": 0,
+      "fn": 5
+    },
+    "HEALTH": {
+      "gold": 37,
+      "tp": 9,
+      "fp": 0,
+      "fn": 28
+    },
+    "EDUCATION": {
+      "gold": 43,
+      "tp": 4,
+      "fp": 1,
+      "fn": 39
+    },
+    "FAMILY": {
+      "gold": 7,
+      "tp": 3,
+      "fp": 0,
+      "fn": 4
+    }
+  },
+  "person_ner": {
+    "tp": 113,
+    "fp": 105,
+    "fn": 26,
+    "precision": 0.518348623853211,
+    "recall": 0.8129496402877698,
+    "note": "PER adapter only; gold includes retained public figures. Not a privacy decision score."
+  }
+}

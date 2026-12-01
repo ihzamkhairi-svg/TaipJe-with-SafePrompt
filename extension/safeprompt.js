@@ -1,0 +1,113 @@
+/* SafePrompt experimental local rules. No network, storage, logging or model inference. */
+(() => {
+  'use strict';
+  const labels={id:'NO_KP',phone:'TELEFON',email:'EMEL',person:'MURID',address:'ALAMAT',secret:'RAHSIA',identifier:'PENGENALAN',financial:'KEWANGAN',health:'KESIHATAN',education:'REKOD_MURID',family:'KELUARGA'};
+  const limits={characters:20000};
+  function scan(text,fields=[]) {
+    if(typeof text!=='string')throw new TypeError('Teks diperlukan.');
+    if(text.length>limits.characters)return {complete:false,findings:[],warnings:['Prompt melebihi had semakan 20,000 aksara. Tiada semakan penuh dibuat.']};
+    const found=[];
+    const add=(start,end,type,source='pattern')=>{if(Number.isInteger(start)&&end>start&&end<=text.length)found.push({start,end,type,source});};
+    const match=(re,type,group=0)=>{for(const m of text.matchAll(re)){const offset=group?m[0].lastIndexOf(m[group]):0;add(m.index+offset,m.index+offset+m[group].length,type);}};
+    match(/(?<![\p{L}\p{N}])\d{6}[- ]\d{2}[- ]\d{4}(?![\p{L}\p{N}])/gu,'id');
+    match(/\b(?:mykad|mykid|ic|no\.?\s*kp|kad pengenalan)\s*[:#-]?\s*(\d{12})\b/giu,'id',1);
+    match(/(?<!\d)(?:\+?60[- ]?|0)1\d[- ]?\d{3,4}[- ]?\d{4}(?!\d)/g,'phone');
+    match(/(?<!\d)(?:\+?60[- ]?|0)[3-9][- ]?\d{3,4}[- ]?\d{4}(?!\d)/g,'phone');
+    match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'email');
+    match(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,'secret');
+    match(/\b(?:password|kata\s*laluan|api[_ -]?key|access[_ -]?token)\s*[:=]\s*["']?([^\s"';,]+)/gi,'secret',1);
+    match(/\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,})\b/g,'secret');
+    // Label values never cross lines/tabs; abbreviation dots belong to the name.
+    const addName=(start,value,table=false)=>{
+      const leading=value.length-value.trimStart().length;start+=leading;value=value.trim();
+      const title=value.match(/^(?:cikgu|puan|encik|dr\.|ustazah?|teacher)[ \t]+/iu);
+      if(title){start+=title[0].length;value=value.slice(title[0].length);}
+      if(!table){
+        for(const dot of value.matchAll(/\./g)){
+          const token=value.slice(0,dot.index).match(/[\p{L}]+$/u)?.[0]||'';
+          if(!/^(?:\p{L}|mohd|muhd|md|dr)$/iu.test(token)){value=value.slice(0,dot.index);break;}
+        }
+      }
+      value=value.replace(/[. ]+$/u,'');
+      if(!value||value.length>150||/[{}<>\d:@=]/u.test(value)||!/^[\p{L}\p{M}][\p{L}\p{M}'’ .\/,-]*$/u.test(value)||(!table&&value.includes(',')))return;
+      if(/^(?:nama|nama penuh|nama murid|nama pelajar|tiada|tidak berkenaan|belum diisi|contoh|n\/a|name)$/iu.test(value))return;
+      add(start,start+value.length,'person','label');
+    };
+    for(const m of text.matchAll(/\b(?:nama[ \t]+(?:murid|pelajar|penuh|penjaga|ibu|bapa|guru|calon|peserta[ \t]+murid|klien[ \t]+murid|mbpk)|penjaga|guru[ \t]+(?:kelas|pembimbing)|student[ \t]+name)[ \t]*:[ \t]*([^\r\n\t;|,:]*)/giu))addName(m.index+m[0].length-m[1].length,m[1]);
+    // One-line CSV/TSV records: require a name header plus an education/contact header.
+    // Quoted CSV cells retain original offsets; escaped quotes/multiline cells are not guessed.
+    const cells=(line,delimiter)=>{
+      const out=[];let start=0,quoted=false;
+      for(let i=0;i<=line.length;i++){
+        if(line[i]==='"')quoted=!quoted;
+        if(i===line.length||line[i]===delimiter&&!quoted){
+          const raw=line.slice(start,i),lead=raw.length-raw.trimStart().length;let value=raw.trim(),offset=start+lead;
+          if(value.startsWith('"')&&value.endsWith('"')){value=value.slice(1,-1);offset++;}
+          out.push({value,offset});start=i+1;
+        }
+      }
+      return quoted?null:out;
+    };
+    let table=null;
+    for(const lineMatch of text.matchAll(/[^\r\n]*(?:\r\n|\r|\n|$)/g)){
+      const line=lineMatch[0].replace(/[\r\n]+$/,'');
+      if(!line){table=null;continue;}
+      const delimiter=line.includes('\t')?'\t':line.includes(';')?';':',';
+      const parts=cells(line,delimiter);
+      if(!parts){table=null;continue;}
+      const nameIndex=parts.findIndex(c=>/^(?:nama(?: murid| pelajar)?|student name)$/iu.test(c.value));
+      const context=parts.some(c=>/^(?:kelas|markah|tp|tahap penguasaan|kehadiran|telefon(?: penjaga)?|catatan)$/iu.test(c.value));
+      if(parts.length>1&&nameIndex>=0&&context){table={delimiter,nameIndex,width:parts.length};continue;}
+      if(table){
+        const row=cells(line,table.delimiter);
+        if(!row||row.length!==table.width){table=null;continue;}
+        const cell=row[table.nameIndex];addName(lineMatch.index+cell.offset,cell.value,true);
+      }
+    }
+    // Explicit student context supports prose without guessing arbitrary capitals.
+    match(/\b(?:pelajar|murid)\s+bernama\s+([\p{L}][\p{L}'’ -]*?)(?=[,;.\n]|\s+(?:bernom(?:bor|or)|memasuki|menghidap|didiagnosis|dari|di|yang|dan)\b|$)/giu,'person',1);
+    match(/\balamat(?:\s+rumah)?\s*:\s*([^\n;]+)/gi,'address',1);
+    // Explicit labels limit guesses: generic lessons about health/money are not records.
+    const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
+    match(/\b(?:otp|tac|pin|refresh[_ -]?token|bearer)\s*[:=]\s*([^\s;,]+)/gi,'secret',1);
+    match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1);
+    record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
+    record('diagnosis|rekod\\s*kesihatan|penyakit|alahan|ketidakupayaan|rekod\\s*kaunseling','health');
+    record('markah(?:\\s+[\\p{L} ]{1,30})?|rekod\\s*disiplin|kesalahan\\s*disiplin|intervensi|ulasan\\s*prestasi','education');
+    record('masalah\\s*keluarga|status\\s*penjaga|status\\s*perkahwinan','family');
+    if(found.some(f=>['person','id','identifier'].includes(f.type))){
+      match(/\b(?:tahap[ \t]+penguasaan|PBD|UASA|ulasan[ \t]+guru|program[ \t]+pemulihan)[ \t]*[:=][ \t]*([^\r\n;|\t.]+)/giu,'education',1);
+    }
+    for(const field of fields){
+      if(!field||typeof field.value!=='string'||!field.value.trim())continue;
+      const name=String(field.name||'').toLowerCase().replaceAll('_',' ');
+      const type=/nama (murid|pelajar|penuh)/.test(name)?'person':/alamat/.test(name)?'address':/(no kp|mykid|mykad|kad pengenalan)/.test(name)?'id':null;
+      if(type)for(let p=text.indexOf(field.value);p!==-1;p=text.indexOf(field.value,p+field.value.length)){
+        const end=p+field.value.length;
+        if((p===0||!/[\p{L}\p{N}]/u.test(text[p-1]))&&(end===text.length||!/[\p{L}\p{N}]/u.test(text[end])))add(p,end,type,'field');
+      }
+    }
+    // Prefer secrets and explicit fields; resolve overlapping ranges without double replacement.
+    const priority=x=>x.type==='secret'?0:x.source==='field'?1:x.type==='id'?2:3;
+    const selected=[];
+    for(const x of found.sort((a,b)=>priority(a)-priority(b)||(b.end-b.start)-(a.end-a.start)||a.start-b.start))if(!selected.some(y=>x.start<y.end&&x.end>y.start))selected.push(x);
+    selected.sort((a,b)=>a.start-b.start);
+    const warnings=[];
+    if(selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier')&&/\bkelas\s*(?::\s*|\d)/iu.test(text))warnings.push('Kelas bersama nama atau nombor pengenalan boleh mengenal pasti murid. Pertimbangkan membuang nama kelas jika tidak diperlukan.');
+    const empty=[...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m=>m[1]);
+    if(empty.length)warnings.push('Masih terdapat medan belum diganti: '+[...new Set(empty)].join(', '));
+    if(/\b(?:menghidap|didiagnosis|rekod kesihatan|rekod kaunseling|masalah keluarga|pendapatan keluarga|rekod disiplin)\b/i.test(text)||selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier') && /\b(?:alahan|disiplin|markah|intervensi|asma)\b/i.test(text))warnings.push('Teks mungkin mengandungi rekod peribadi. Semak kesihatan, pendidikan, keluarga serta kelas dan sekolah yang boleh mengenal pasti individu.');
+    return {complete:true,findings:selected,warnings};
+  }
+  function mask(text,findings){
+    const alias=new Map(),counts={};let last=0,output='';
+    for(const f of [...findings].sort((a,b)=>a.start-b.start)){
+      if(!labels[f.type]||!Number.isInteger(f.start)||!Number.isInteger(f.end)||f.start<last||f.end<=f.start||f.end>text.length)throw new Error('Rentang penyamaran tidak sah.');
+      const key=f.type+'\0'+text.slice(f.start,f.end);
+      if(!alias.has(key)){counts[f.type]=(counts[f.type]||0)+1;alias.set(key,'['+labels[f.type]+'_'+counts[f.type]+']');}
+      output+=text.slice(last,f.start)+alias.get(key);last=f.end;
+    }
+    return output+text.slice(last);
+  }
+  globalThis.TaipJeSafety=Object.freeze({scan,mask,limits});
+})();

@@ -1,0 +1,48 @@
+{
+  "version": "0.2",
+  "created": "2026-10-16",
+  "rows": 264,
+  "domains": {
+    "education": 168,
+    "daily": 48,
+    "health": 48
+  },
+  "splits": {
+    "train": 156,
+    "dev": 48,
+    "test": 60
+  },
+  "actions": {
+    "review": 145,
+    "allow": 119
+  },
+  "families": 66,
+  "labels": [
+    "PERSON",
+    "MY_ID",
+    "PHONE",
+    "EMAIL",
+    "ADDRESS",
+    "SECRET",
+    "RECORD_ID",
+    "FINANCIAL",
+    "HEALTH",
+    "EDUCATION",
+    "FAMILY",
+    "CLASS",
+    "SCHOOL",
+    "DATE",
+    "ORG",
+    "LOCATION"
+  ],
+  "hashes": {
+    "library.jsonl": "415355126dc29160cd8395ce465a404d07269276f2ff4f810623c9074615d448",
+    "train.jsonl": "16970256a0939d598fce2c755d9eb23802a6954b2bed296167a857c9dd631472",
+    "dev.jsonl": "c4c6a4f3399e8bac3d2383d369eef859115a51b453b08c411dfa7e6bfc6b4b95",
+    "test.jsonl": "08c2f306bce2b6a05b895b89402c4043cdebeea113cf6521a4480660f5f69cfb"
+  },
+  "license": "LicenseRef-TaipJe-Internal-Research",
+  "training_status": "NOT_TRAINED",
+  "human_review_status": "PENDING",
+  "test_status": "EXPOSED_BASELINE_NOT_BLIND"
+}

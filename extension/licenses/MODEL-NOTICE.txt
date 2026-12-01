@@ -1,0 +1,31 @@
+TaipJe includes the quantized ONNX model (graph optimized locally with ONNX Runtime 1.20.1) and unmodified tokenizer from:
+0xcynyx/ner-pii-indonesian-mini
+https://huggingface.co/0xcynyx/ner-pii-indonesian-mini
+Revision: 627f9401b735b6ce6f3bf7c683b2bf649d15a348
+The author declares MIT in model metadata and the preserved MODEL-CARD.md.
+Base model: indobenchmark/indobert-lite-base-p1, declared MIT in BASE-MODEL-CARD.md.
+Attribution: 0xcynyx; IndoBERT authors listed in the base model card.
+No copyright year was supplied in the model repository; none is invented here.
+The following standard MIT terms accompany these author declarations:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+ONNX Runtime 1.20.1: Microsoft, MIT. See separate LICENSE and third-party notices.
+No Mesolitica T5 or dslim DistilBERT weights are included in this extension.
+

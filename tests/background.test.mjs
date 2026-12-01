@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+let listener,stored={},access='';
+globalThis.chrome={runtime:{id:'test-extension',getURL:file=>'chrome-extension://test-extension/'+file,onMessage:{addListener:fn=>{listener=fn;}}},storage:{local:{get:async()=>structuredClone(stored),set:async data=>{stored=structuredClone(data);},setAccessLevel:async({accessLevel})=>{access=accessLevel;}}}};
+await import('../extension/background.js');
+const send=(message,sender)=>new Promise(resolve=>listener(message,sender,resolve));
+const manager={id:'test-extension',url:'chrome-extension://test-extension/manager.html'};
+test('only extension manager can mutate; matched main-frame AI pages may read active prompts',async()=>{
+  assert.equal((await send({type:'read'},manager)).ok,true);
+  assert.equal(access,'TRUSTED_CONTEXTS');
+  const content={id:'test-extension',frameId:0,url:'https://chatgpt.com/'};
+  const active=await send({type:'active'},content);assert.equal(active.ok,true);assert.equal(active.prompts.length,18);assert.equal(active.state,undefined);
+  assert.equal((await send({type:'review',action:'stop'},content)).ok,false);
+  assert.equal((await send({type:'review',action:'used'},content)).ok,true);
+  assert.equal((await send({type:'review',action:'status'},manager)).ok,true);
+  const before=structuredClone(stored);
+  assert.equal((await send({type:'save',prompt:{title:'Bad',shortcut:'/bad',body:'bad'}},content)).ok,false);
+  assert.equal((await send({type:'delete-category',category:'Video'},content)).ok,false);
+  assert.equal((await send({type:'purge',id:'any',version:1},content)).ok,false);
+  assert.deepEqual(stored,before);
+  assert.equal((await send({type:'delete-category',category:'Video'},manager)).ok,true);
+  for(const sender of [{...content,url:'https://evil.example/'},{...content,frameId:1},{...content,id:'other-extension'},{...content,url:'https://chatgpt.com.evil.example/'},{...content,url:'http://chatgpt.com/'}]) assert.equal((await send({type:'active'},sender)).ok,false);
+  for(const sender of [{...content,url:'https://evil.example/'},{...content,frameId:1},{...content,id:'other-extension'}])assert.equal((await send({type:'safety-scan',text:'secret'},sender)).ok,false);
+  const created=await send({type:'save',prompt:{title:'Allowed',shortcut:'/allowed',body:'Hello'}},manager);assert.equal(created.ok,true);assert.equal(created.state.prompts.length,19);
+  const target=created.state.prompts.at(-1);await send({type:'trash',id:target.id,version:target.version},manager);
+  const after=await send({type:'active'},content);assert(!after.prompts.some(p=>p.shortcut==='/allowed'));
+  const trashed=(await send({type:'read'},manager)).state.prompts.find(p=>p.id===target.id);
+  assert.equal((await send({type:'purge',id:trashed.id,version:trashed.version},manager)).ok,true);
+  assert(!(await send({type:'read'},manager)).state.prompts.some(p=>p.id===target.id));
+});
+
+test('SafePrompt settings persist through trusted background and reject invalid senders',async()=>{
+ const content={id:'test-extension',frameId:0,url:'https://gemini.google.com/'};
+ assert.equal((await send({type:'safe-setting',action:'get'},content)).enabled,true);
+ assert.equal((await send({type:'safe-setting',action:'set',enabled:false},content)).ok,true);
+ assert.equal((await send({type:'safe-setting',action:'get'},content)).enabled,false);
+ assert.equal(access,'TRUSTED_CONTEXTS');
+ for(const sender of [{...content,url:'https://evil.example/'},{...content,frameId:1},{...content,id:'other'}])assert.equal((await send({type:'safe-setting',action:'set',enabled:true},sender)).ok,false);
+ assert.equal((await send({type:'safe-setting',action:'set',enabled:'false'},content)).ok,false);
+ assert.equal((await send({type:'safe-setting',action:'get'},content)).enabled,false);
+});
+
+test('ILMU chat can read active prompts and settings but cannot mutate the collection',async()=>{
+ const content={id:'test-extension',frameId:0,url:'https://chat.ilmu.ai/chat/new'};
+ assert.equal((await send({type:'active'},content)).ok,true);
+ assert.equal((await send({type:'safe-setting',action:'get'},content)).ok,true);
+ assert.equal((await send({type:'review',action:'used'},content)).ok,true);
+ const before=structuredClone(stored);
+ for(const type of ['read','save','trash','purge','import','delete-category'])assert.equal((await send({type},content)).ok,false);
+ assert.deepEqual(stored,before);
+ for(const sender of [{...content,url:'https://chat.ilmu.ai/settings/usage'},{...content,url:'https://chat.ilmu.ai/chatting/new'},{...content,url:'https://chat.ilmu.ai.evil.example/chat/new'},{...content,url:'http://chat.ilmu.ai/chat/new'},{...content,frameId:1},{...content,id:'other'}]){
+  for(const type of ['active','safe-setting','safety-scan'])assert.equal((await send({type,action:'get',text:'DEMO'},sender)).ok,false);
+ }
+ assert.equal((await send({type:'active'},{...content,url:'https://chat.ilmu.ai/chat/demo-conversation'})).ok,true);
+});
