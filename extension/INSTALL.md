@@ -1,4 +1,4 @@
-# Pasang TaipJe 0.4.0 untuk percubaan
+# Pasang TaipJe 0.4.1 untuk percubaan
 
 1. Ekstrak ZIP TaipJe ke satu folder kekal. Jika menggunakan folder projek ini, pilih folder `extension` terus.
 2. Buka Chrome pada komputer dan taip `chrome://extensions`.
