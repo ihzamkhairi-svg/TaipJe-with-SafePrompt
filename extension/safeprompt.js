@@ -123,6 +123,23 @@
     // figure, without any label. Lessons about money concepts stay untouched.
     match(/\b(?:akaun|bank|tabung|yuran|sumbangan)[^\n.]{0,30}?\b(\d{10,17})\b/gi,'financial',1);
     match(/\b(?:pendapatan|gaji|bayaran)[^\n.]{0,20}?(?:RM|rm)\s?([\d,]+(?:\.\d{2})?)/g,'financial',1);
+    // Bank accounts: label or bank name adjacent to a 8-17 digit number. ICs are
+    // excluded by birthdate plausibility so a Maybank 12-digit number is not an IC.
+    match(/\b(?:(?:no\.?\s*)?akaun|nombor\s*akaun|acc(?:ount)?\.?\s*no)[^\n]{0,15}\b(\d{8,17})\b/gi,'financial',1,'NO_AKAUN');
+    match(/\b(?:maybank|cimb|public\s+bank|rhb|bank\s+islam|bsn|hong\s+leong|ambank|affin|alliance|bank\s+rakyat|agrobank|al\s?rajhi|mbsb|hsbc|ocbc|bank\s+muamalat|kuwait\s+finance)[^\n]{0,25}\b(\d{8,17})\b/gi,'financial',1,'NO_AKAUN');
+    // Credit and debit cards: 13-19 digits with grouping, validated by Luhn so
+    // order numbers and timestamps never match.
+    // Cards are masked only when the digits pass the Luhn checksum.
+    for(const m of text.matchAll(/(?<![\d-])\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{1,4}(?![\d])/g)){
+      const digits=m[0].replace(/[^\d]/g,'');
+      if(digits.length<13||digits.length>19)continue;
+      let sum=0,alt=false;
+      for(let i=digits.length-1;i>=0;i--){let d=+digits[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}
+      if(sum%10===0)add(m.index,m.index+m[0].length,'financial','pattern','NO_KAD');
+    }
+    // SSM registrations: old 6-digit+letter and new 12-digit formats, keyword-gated
+    // because the new format shares length with the IC.
+    match(/\b(?:SSM|company|syarikat|pendaftaran|SSM\s+no|no\.?\s*pendaftaran\s*(?:syarikat|perniagaan))[^\n]{0,40}\b((?:\d{2}(?:0[134])\d{8})|(?:\d{6}-[A-Z])|(?:\d{12}))/gi,'identifier',1,'NO_SSM');
     record('diagnosis|rekod\\s*kesihatan|penyakit|alahan|ketidakupayaan|rekod\\s*kaunseling','health');
     match(new RegExp('\\b(?:markah(?:\\s+[\\p{L} ]{1,30})?|rekod\\s*disiplin|kesalahan\\s*disiplin|kes\\s*disiplin|intervensi|ulasan\\s*prestasi)\\s*[:=]\\s*([^\\n;|\\t\\p{Lu}]{1,40})','giu'),'education',1);
     record('masalah\\s*keluarga|status\\s*penjaga|status\\s*perkahwinan','family');
@@ -139,11 +156,17 @@
       }
     }
     // Prefer secrets and explicit fields; resolve overlapping ranges without double replacement.
+    // Vehicle plates: uppercase letter block + digits, only near vehicle context so
+    // flight codes and RM amounts never match.
+    match(/\b(?:(?:no\.?\s*)?(?:kenderaan|plat|plate|pendaftaran\s*kenderaan)|kereta|motosikal|roadtax|road\s+tax|insurans\s+(?:kereta|motor)|saman|sam\s+ejen|kejara)[^\n]{0,40}\b([A-Z]{1,3}[ ]?\d{1,4}(?:[ ]?[A-Z](?![a-z]))?)/gi,'identifier',1,'NO_PLAT');
     const priority=x=>x.type==='secret'?0:x.source==='field'?1:x.type==='id'?2:3;
     const selected=[];
     for(const x of found.sort((a,b)=>priority(a)-priority(b)||(b.end-b.start)-(a.end-a.start)||a.start-b.start))if(!selected.some(y=>x.start<y.end&&x.end>y.start))selected.push(x);
     selected.sort((a,b)=>a.start-b.start);
     const warnings=[];
+    // Compound kampung addresses: a name together with a lot/kampung/taman line
+    // and a postcode can pinpoint a household; warn rather than hard-mask.
+    if(/\b(?:kampung|taman|lorong|mukim|lot|pt)\b[^\n]{0,80}\b\d{5}\b/i.test(text)&&/\b(?:kampung|taman|lot)\s+\p{Lu}/iu.test(text))warnings.push('Alamat kampung atau taman bersama nama boleh mengenal pasti rumah seseorang. Semak sebelum menghantar.');
     // First-person health statements carry personal medical context without a label;
     // they warn instead of masking, keeping generic health lessons untouched.
     if(/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text)||/\b(?:sejarah\s+(?:sawan|penyakit|kesihatan)|epilepsi)\b/i.test(text)||/\bmurid\s+\p{Lu}[\p{L}'’]*\s+(?:menghidap|menghidapi|mengalami|perlu\s+ubat)\b/iu.test(text)||/\b(?:pesakit|patient)\b[^\n.]{0,50}\b(?:disahkan|menghidap|diagnosis|positif|negatif|rawatan|pembedahan|denggi|kanser|hiv|tb|diabetes|hipertensi)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');

@@ -182,3 +182,25 @@ test('official-form label vocabulary detects values with specific labels',()=>{
 test('generic usage of new label words stays clean',()=>{
  for(const t of ['Umur purata kelas ialah 11 tahun.','Agama Islam ialah agama rasmi persekutuan.','Senaraikan pekerjaan dalam sektor pertanian.','Tarikh lahir seseorang ditentukan JPN.'])assert.equal(scan(t).findings.length,0,t);
 });
+test('bank accounts and credit cards: context-gated with Luhn validation',()=>{
+ assert.equal(scan('Sila bank in ke akaun Maybank 514234567890 atas nama Ali.').findings.filter(f=>f.type==='financial').length,1);
+ assert.equal(scan('No akaun: 3054123456789 (BSN).').findings.filter(f=>f.type==='financial').length,1);
+ assert.equal(scan('Kad kredit saya 4559-3320-1234-5678 expired.').findings.filter(f=>f.type==='financial').length,1);
+ // A number one digit off fails the Luhn checksum and must not match.
+ assert.equal(scan('Nombor pesanan 4559-3320-1234-5679 salah.').findings.filter(f=>f.type==='financial').length,0);
+ for(const t of ['Kira kos bahan sebanyak RM1234.','Nombor meja 4599 dalam dewan.'])assert.equal(scan(t).findings.filter(f=>f.type==='financial').length,0,t);
+});
+test('SSM registrations are detected, ICs are not confused with them',()=>{
+ assert.equal(scan('SSM: 202001012345 (Sdn Bhd).').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Syarikat Faiz Enterprise SSM 123456-A.').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No Pengenalan: 920514145702.').findings.filter(f=>f.type==='id').length,1);
+});
+test('vehicle plates match only in vehicle context',()=>{
+ assert.equal(scan('Kenderaan: WXY 8888 terlibat kemalangan.').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No plat kereta BHD 4321.').findings.filter(f=>f.type==='identifier').length,1);
+ for(const t of ['Penerbangan MH 1234 ke Kuching.','Harga RM 1234 sahaja.','Kelas B 1234 murid.'])assert.equal(scan(t).findings.length,0,t);
+});
+test('compound kampung addresses with a postcode raise a warning',()=>{
+ assert.ok(scan('Ali bin Abu, Lot 1234, Kampung Melayu Rantau, 71000 Port Dickson.').warnings.length>=1);
+ assert.equal(scan('Peta taman bunga cantik untuk aktiviti seni.').warnings.length,0);
+});
