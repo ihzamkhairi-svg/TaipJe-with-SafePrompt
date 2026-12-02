@@ -23,7 +23,7 @@
     // Label values never cross lines/tabs; abbreviation dots belong to the name.
     const addName=(start,value,table=false)=>{
       const leading=value.length-value.trimStart().length;start+=leading;value=value.trim();
-      const title=value.match(/^(?:cikgu|puan|encik|dr\.|ustazah?|teacher)[ \t]+/iu);
+      const title=value.match(/^(?:cikgu|puan|encik|tuan|haji|hajah|dr\.|ustazah?|teacher|leftenan muda|leftenan|kapten|mejar|kolonel|sarjan|korporal|lans koperal|inspektor|asp|dsp|spb|pk)[ \t]+/iu);
       if(title){start+=title[0].length;value=value.slice(title[0].length);}
       if(!table){
         for(const dot of value.matchAll(/\./g)){
@@ -79,9 +79,9 @@
     // Malay patronymic markers (bin/binti/bt, a/l, a/p) are explicit name signals in
     // any prose, including lowercase WhatsApp style. Historical/classroom names never
     // carry these markers, so "kelas 1 Ibnu Sina" and "Hang Tuah" stay untouched.
-    match(/(?<![\p{L}.])(\p{Lu}?[\p{Ll}'’]+\s+(?:bin|binti|bt|a\/l|a\/p)\s+\p{Lu}?[\p{Ll}'’]+(?:\s+\p{Lu}?[\p{Ll}'’]+)?)(?![\p{L}])/gu,'person',1);
+    match(/(?<![\p{L}.])(?!(?:penjaga|ibu|bapa|ayah|guru|kelas|cikgu|madam|tuan|haji|hajah|anak|adik|kakak|abang|nama|leftenan|kapten|mejar|kolonel|sarjan|inspektor)(?:\s|$))(\p{Lu}?[\p{Ll}'’]+(?:[ 	]+(?!(?:penjaga|ibu|bapa|ayah|guru|kelas|cikgu|madam|tuan|haji|hajah|anak|adik|kakak|abang|nama|leftenan|kapten|mejar|kolonel|sarjan|inspektor))\p{Lu}?[\p{Ll}'’]+)?[ 	]+(?:bin|binti|bt|a\/l|a\/p)[ 	]+\p{Lu}?[\p{Ll}'’]+)(?![\p{L}])/giu,'person',1);
     // A title followed by a name and a guardian/teacher role phrase identifies a person.
-    match(/(?<![\p{L}])(?:puan|encik|cikgu|ustazah?|dr)\.?\s+(\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*)?)(?=\s+(?:ialah|ialah\s+penjaga|merupakan\s+penjaga|penjaga|ibu|bapa|guru)\b)/giu,'person',1);
+    match(/(?<![\p{L}])(?:[Pp]uan|[Ee]ncik|[Cc]ikgu|[Uu]stazah?|[Hh]ajah|[Dd]r|[Tt]uan|[Hh]aji|[Ll]eftenan [Mm]uda|[Ll]eftenan|[Kk]apten|[Mm]ejar|[Kk]olonel|[Ss]arjan|[Kk]orporal|[Ii]nspektor|[Aa][Ss][Pp]|[Dd][Ss][Pp])\.?[ 	]+(\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*)?)/gu,'person',1);
     // Parent-message shape 'anak saya <name> ...': a named minor in informal messages.
     match(/\banak\s+saya\s+(\p{Lu}?[\p{Ll}'’]+(?:\s+[\p{Ll}'’]+){0,3})/gu,'person',1);
     match(/\balamat\s+(?:murid|pelajar|penjaga|rumah\s+penjaga)?[ \t]*(?:ialah|:)[ \t]*([^\n;]+)/gi,'address',1);
@@ -89,6 +89,9 @@
     const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
     match(/\b(?:otp|tac|pin|refresh[_ -]?token|bearer)\s*[:=]\s*([^\s;,]+)/gi,'secret',1);
     match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1);
+    match(/\b(?:MRN|no\.?\s*\?rekod\s*perubatan)\s*[:#]?\s*(\d{7,12})\b/gi,'identifier',1);
+    // Rujukan rasmi kes/laporan: LP, SR, NOKTA, RUKO digunakan polis, tentera dan jabatan.
+    match(/\b(?:LP|SR|NOKTA|RUKO)[.\/-]?\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier');
     match(/\bsijil\s+kelahiran[^\n.]{0,20}?(?:bernombor|no\.?|:)?\s*((?=\d)\d{10,16})\b/gi,'identifier',1);
     record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
     // Money in prose: a long account number near a finance word, or an explicit income
@@ -118,7 +121,7 @@
     const warnings=[];
     // First-person health statements carry personal medical context without a label;
     // they warn instead of masking, keeping generic health lessons untouched.
-    if(/\b(?:sejarah\s+(?:sawan|penyakit|kesihatan)|epilepsi)\b/i.test(text)||/\bmurid\s+\p{Lu}[\p{L}'’]*\s+(?:menghidap|menghidapi|mengalami|perlu\s+ubat)\b/iu.test(text)||/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');
+    if(/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text)||/\b(?:sejarah\s+(?:sawan|penyakit|kesihatan)|epilepsi)\b/i.test(text)||/\bmurid\s+\p{Lu}[\p{L}'’]*\s+(?:menghidap|menghidapi|mengalami|perlu\s+ubat)\b/iu.test(text)||/\b(?:pesakit|patient)\b[^\n.]{0,50}\b(?:disahkan|menghidap|diagnosis|positif|negatif|rawatan|pembedahan|denggi|kanser|hiv|tb|diabetes|hipertensi)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');
     if(selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier')&&/\bkelas\s*(?::\s*|\d)/iu.test(text))warnings.push('Kelas bersama nama atau nombor pengenalan boleh mengenal pasti murid. Pertimbangkan membuang nama kelas jika tidak diperlukan.');
     const empty=[...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m=>m[1]);
     if(empty.length)warnings.push('Masih terdapat medan belum diganti: '+[...new Set(empty)].join(', '));

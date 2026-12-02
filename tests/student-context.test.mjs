@@ -123,3 +123,30 @@ test('anak saya names a minor in informal parent messages',()=>{
 test('health history in prose raises a warning',()=>{
  for(const t of ['Pelajar itu ada sejarah sawan (epilepsi) dalam kelas.','Murid Nazmi menghidap penyakit asma.'])assert.ok(scan(t).warnings.length>=1,t);
 });
+test('the same person mentioned twice always shares one placeholder',()=>{
+ const text='Ahmad Faiz bin Roslan hadir. Bapa Ahmad Faiz bin Roslan juga hadir.';
+ const r=scan(text);
+ assert.equal(r.findings.filter(f=>f.type==='person').length,2);
+ assert.equal(mask(text,r.findings),'[MURID_1] hadir. Bapa [MURID_1] juga hadir.');
+});
+test('patronymic capture never glues role words or crosses lines',()=>{
+ for(const [text,expected] of [['guru kelas Aiman bin Haris mengajar','Aiman bin Haris'],['Cikgu Hana binti Rosman mengajar','Hana binti Rosman'],['penjaga salim bin yusof dah maklum','salim bin yusof'],['ibu Rosnah binti Omar di rumah','Rosnah binti Omar']]){
+  const r=scan(text);assert.deepEqual(r.findings.filter(f=>f.type==='person').map(f=>text.slice(f.start,f.end)),[expected],text);
+ }
+ const table='Markah\r\nAina binti Jalal';
+ const rt=scan(table);assert.deepEqual(rt.findings.filter(f=>f.type==='person').map(f=>table.slice(f.start,f.end)),['Aina binti Jalal']);
+});
+test('institutional identifiers: military NOKTA, police case references and patient MRN',()=>{
+ assert.equal(scan('NOKTA 8802, Markas Tentera Darat.').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Laporan polis: LP/2026/4455/K, IPD Tapah.').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Kes 3R: no siasatan SR-55/2026.').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('MRN 2233445556, wad 5B.').findings.filter(f=>f.type==='identifier').length,1);
+});
+test('ranked officers are masked, ranks themselves are not part of the name',()=>{
+ assert.deepEqual(scan('Pangkat: Leftenan Muda Ahmad Faiz, 22 Rejimen.').findings.filter(f=>f.type==='person').map(f=>'Pangkat: Leftenan Muda Ahmad Faiz, 22 Rejimen.'.slice(f.start,f.end)),['Ahmad Faiz']);
+});
+test('patient health statements raise a warning without masking',()=>{
+ const r=scan('Pesakit disahkan denggi, platelet 45.');
+ assert.equal(r.findings.length,0);
+ assert.ok(r.warnings.length>=1);
+});
