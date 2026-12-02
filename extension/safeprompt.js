@@ -101,9 +101,9 @@
     match(/\banak\s+saya\s+(\p{Lu}?[\p{Ll}'’]+(?:\s+[\p{Ll}'’]+){0,3})/gu,'person',1);
     match(/\balamat\s+(?:murid|pelajar|penjaga|rumah\s+penjaga)?[ \t]*(?:ialah|:)[ \t]*([^\n;]+)/gi,'address',1);
     // Explicit labels limit guesses: generic lessons about health/money are not records.
-    const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
+    const record=(label,type,lab)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1,lab);
     match(/\b(?:otp|tac|pin|refresh[_ -]?token|bearer)\s*[:=]\s*([^\s;,]+)/gi,'secret',1);
-    match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1);
+    match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1,'NO_PAS');
     match(/\b(?:MRN|no\.?\s*\?rekod\s*perubatan)\s*[:#]?\s*(\d{7,12})\b/gi,'identifier',1,'NO_REKOD_PERUBATAN');
     // Rujukan rasmi kes/laporan: LP, SR, NOKTA, RUKO digunakan polis, tentera dan jabatan.
     match(/\bNOKTA\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'NOKTA');
@@ -113,11 +113,11 @@
     // Verified official-form label vocabulary (JPN, MOH, KWSP, JPJ, school forms).
         record('(?:no\\.?\\s*)?(?:hp|tel\\.?\\s*bimbit|telefon(?:[ ]?(?:rumah|bimbit|pejabat|penjaga))?)','phone');
         record('(?:emel|e-mel|alamat\\s*emel|email)','email');
-        record('(?:no\\.?\\s*)?(?:sijil[ ]?(?:lahir|kelahiran)|surat[ ]?beranak)','identifier');
+        record('(?:no\\.?\\s*)?(?:sijil[ ]?(?:lahir|kelahiran)|surat[ ]?beranak)','identifier','NO_SIJIL_LAHIR');
         record('umur|jantina|agama|bangsa|keturunan|suku[ ]?keturunan|warganegara|kewarganegaraan','identifier');
         record('pekerjaan','identifier');
-        record('(?:nama[ ]|no[ ]?)?(?:pasport|passport|plks|i-kad|i[ ]?kad|pas[ ]?(?:kerja|lawatan)|visa|jenis[ ]?pas)','identifier');
-        record('(?:no\\.?\\s*)?(?:daftar[ ]?(?:hospital|klinik)|pendaftaran|ward|nama[ ]?wad)','identifier');
+        record('(?:nama[ ]|no[ ]?)?(?:pasport|passport|plks|i-kad|i[ ]?kad|pas[ ]?(?:kerja|lawatan)|visa|jenis[ ]?pas)','identifier','NO_PAS');
+        record('(?:no\\.?\\s*)?(?:daftar[ ]?(?:hospital|klinik)|pendaftaran|ward|nama[ ]?wad)','identifier','NO_DAFTAR');
     record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
     // Money in prose: a long account number near a finance word, or an explicit income
     // figure, without any label. Lessons about money concepts stay untouched.

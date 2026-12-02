@@ -67,7 +67,7 @@ export function personSpans(text,tokens,logits,labelCount=15){
     /^[\s()\[\]{}"'“”‘’]*$/u.test(text.slice(f.start,Math.max(f.start,range.start)))&&
     /^[\s()\[\]{}"'“”‘’]*$/u.test(text.slice(Math.min(f.end,range.end),f.end)))&&
   !emailLabels.some(label=>f.start<label.end&&f.end>label.start)&&
-  !(/^(?:nama\s+(?:pelajar|murid|penuh)|kad\s+pengenalan|kelas|jumlah\s+soalan|kaedah|markah|tempoh|emel|e-mel|telefon|mykid|mykad|no\.?\s*kp|mata pelajaran|tahun|tingkatan|subjek|topik)$/i.test(text.slice(f.start,f.end))&&/^\s*:/.test(text.slice(f.end)))&&
+  !(/^(?:nama\s+(?:pelajar|murid|penuh)|kad\s+pengenalan|kelas|jumlah\s+soalan|kaedah|markah|tempoh|emel|e-mel|telefon|mykid|mykad|no\.?\s*kp|mata pelajaran|tahun|tingkatan|subjek|topik|rujukan\s*cukai|TIN|LHDN|PLKS|i\?-?kad|sijil\s*(?:lahir|kelahiran)|no\.?\s*daftar\s*(?:hospital|klinik)|kemasukan|pendaftaran|giliran|mat(?:ri|e)[ki]\?\s?\?no|pasport|passport|visa|jenis\s*pas|hakmilik|geran|pajakan|no\.?\s*lot|mukim|daerah|kad|pengenalan)$/i.test(text.slice(f.start,f.end))&&/^\s*:/.test(text.slice(f.end)))&&
   !(f.start&&/[\p{L}\p{N}]/u.test(text[f.start-1]))&&
   !(f.end<text.length&&/[\p{L}\p{N}]/u.test(text[f.end])));
 }
