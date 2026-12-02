@@ -1,0 +1,10 @@
+Build 0.4.2 — 2 Disember 2026 (rules konteks guru Malaysia)
+
+ℹ tests 132
+ℹ pass 132
+ℹ fail 0
+
+Manifest, permissions, packaged references and inline-script checks passed.
+Package bytes: 25304195
+
+{"version": "0.4.2", "files": 44, "sha256": "bab40c9e8d705266ce4a311eb1824a5db30befe4337e917ddc327468fbee82bd", "zipBytes": 14379633}
