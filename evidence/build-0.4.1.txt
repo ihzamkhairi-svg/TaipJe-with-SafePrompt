@@ -1,0 +1,19 @@
+Build 0.4.1 — 2 Disember 2026 (final UAT build of session)
+
+Changes since 0.2.0:
+- Sandaran automatik lokal (File System Access, retention 5)
+- Rules SafePrompt konteks Melayu (patronimik, penjaga, kesihatan prosa, rahsia prosa)
+- Audit UI/UX (skrol modal, search landmark, fokus dialog)
+- ILMUchat seluruh laman; taipan pertama dipercayai (retry berperingkat)
+- Menu / : semua padanan, kategori, penjuru kanan atas, skrol terkurung
+- Edit prompt ini → deep link Manager (laluan background)
+- 10 laman AI: ChatGPT, Gemini, Claude, ILMUchat, Kimi, DeepSeek, Mistral, Perplexity, Grok, Copilot (copilot.com + copilot.microsoft.com)
+
+ℹ tests 125
+ℹ pass 125
+ℹ fail 0
+
+Manifest, permissions, packaged references and inline-script checks passed.
+Package bytes: 25302615
+
+{"version": "0.4.1", "files": 44, "sha256": "c1bc8439a723495a17e06ca726e9144e152610729b56e36536c13db3430f2201", "zipBytes": 14379081}
