@@ -143,3 +143,48 @@ The inventive catalyst lens found two genuine contradictions, both resolvable wi
 4. For Stage A, which specific allow-phrases beyond the existing suppressor lists (calendar words, MJKD, `kelas` patterns) need shared constant extraction first?
 
 **Reviewer status:** all 7 lenses completed (design critic, codebase details, zoom out, comprehension, implementation readiness, structural, inventive catalyst — each run in BRAINSTORM mode). No lens returned "no findings"; the inventive catalyst confirmed two genuine contradictions with resolutions (above).
+
+---
+
+## Addendum (2 Disember 2026, lepas Build Week): Panel Penyamaran Berperingkat
+
+Semasa UAT 0.2.x–0.6.0, pemilik menghargai nilai UX penyamaran berperingkat.
+Rekod penuh reka bentuk di bawah untuk fasa selepas Build Week (cadangan 0.7.0).
+
+### Konsep
+
+Setiap penemuan dalam panel semakan menjadi baris boleh laras (bukan textarea
+kosong tunggal). Tiga tahap per penemuan:
+
+| Tahap | Nama | Nombor | Kebaikan |
+|---|---|---|---|
+| Penuh (lalai) | `[MURID_1]` | `[TELEFON_1]` | Paling selamat |
+| Ringkas | `Ahmad F.` | `012-3***789` | AI faham struktur tanpa identiti |
+| Nyata | `Ahmad Faiz bin Roslan` | `012-3456789` | Item yang anda tahu selamat |
+
+Kawalan per baris: label boleh taip (tukar `[MURID_1]` → `[PEMAIN_1]`, semua
+rujukan bertukar serentak melalui aliasing sedia), ungroup (dua kejadian =
+dua orang), cip sumber (`rule: patronimik` / `label: Nama murid` / `model NER`).
+Textarea "Selepas penyamaran" kekal kemas kini langsung; butang "Sunting teks
+terus" kekal sebagai mod bebas.
+
+### Asas sedia ada (0.4.3–0.6.0)
+
+Label per-penemuan, aliasing konsisten (orang sama = placeholder sama), label
+bermakna (`[NOMBOR_LAPORAN_1]`), NAMA/MURID ikut konteks — semuanya sudah
+dalam rantaian data `scan()` → `mask()`. UI sahaja yang belum.
+
+### Kos & risiko
+
+Pembinaan semula panel `safety-review.js`, ujian DOM + aksesibiliti (fokus
+papan kekunci + pembaca skrin, ikut audit UI fefc693). Anggaran satu sesi
+penuh + satu pusingan UAT. Risiko: panel semasa sudah lulus UAT; perubahan
+berisiko pecahkan aliran hijau — sebab ia ditunda hingga selepas Build Week.
+
+### Keputusan menunggu pemilik
+
+| # | Keputusan |
+|---|---|
+| D6 | Tahap Ringkas: format nama (initials?) dan nombor (sensor tengah?) — perlu contoh sebenar guru |
+| D7 | Tahap Nyata: perlu pengesahan kedua (klik "saya tahu item ini selamat") atau terus? |
+| D8 | Susunan baris: ikut kedudukan dalam teks, atau dikumpulkan ikut jenis? |
