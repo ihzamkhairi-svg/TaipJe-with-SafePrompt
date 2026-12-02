@@ -11,21 +11,25 @@ TaipJe with SafePrompt
 Simpan prompt sendiri, guna semula melalui /pintasan. SafePrompt membantu menyemak data sensitif dalam teks copy-paste secara lokal.
 
 **Detailed Description** [REQUIRED]
-TaipJe ialah perpustakaan prompt peribadi untuk guru dan pengguna AI dalam Bahasa Melayu Malaysia. Taip `/` pada ruang mesej ChatGPT, Gemini, Claude atau ILMUchat untuk memilih prompt yang disimpan, isi medan maklumat, semak preview dan masukkan sebagai draf.
+<!-- Keyword-safe after "Yellow Argon" rejection: do NOT enumerate AI site names in
+     metadata; the supported-sites list lives in privacy.html and docs, not the listing. -->
+```
+TaipJe ialah perpustakaan prompt peribadi untuk guru dan pengguna AI dalam Bahasa Melayu Malaysia. Taip "/" pada ruang mesej laman AI yang disokong untuk memilih prompt yang disimpan, isi medan maklumat, semak pratonton dan masukkan sebagai draf.
 
 Ciri utama:
-- Pintasan `/prompt` sendiri dengan borang medan dan preview sebelum masuk
-- Koleksi sehingga 300 prompt, kategori, tong sampah dan eksport/import sandaran JSON
-- 18 templat contoh pendidikan Malaysia (RPH, kuiz, surat, rubrik, portfolio, komik, chibi dan lain-lain)
-- SafePrompt membantu mengesan maklumat sensitif dalam teks yang ditampal (nama, KP, telefon, e-mel, rekod kewangan/kesihatan) dan mencadangkan penyamaran sebelum dihantar
-- Semua semakan berjalan pada peranti anda sendiri; tiada data dihantar ke mana-mana
-- Anda sentiasa kawal bila mesej dihantar; extension tidak menghantar mesej secara automatik
+- Pintasan /prompt sendiri dengan borang medan dan pratonton sebelum masuk
+- Koleksi sehingga 300 prompt dengan kategori, tong sampah dan eksport/import sandaran
+- Sandaran automatik ke folder pilihan anda pada peranti sendiri
+- 18 templat contoh pendidikan Malaysia sedia guna
+- SafePrompt membantu mengesan maklumat sensitif dalam teks yang ditampal sebelum dihantar: nama, nombor kad pengenalan, telefon, e-mel, alamat dan rekod peribadi dalam format khas Malaysia
+- Cadangan penyamaran dengan label bermakna supaya teks yang disamarkan kekal difahami
+- Semua semakan berjalan pada peranti anda; tiada data dihantar ke mana-mana
+- Anda sentiasa mengawal bila mesej dihantar
 
-Cara guna: taip `/` pada ruang mesej laman AI yang disokong, pilih prompt, lengkapkan medan, masukkan draf. Untuk SafePrompt, tampal teks seperti biasa — panel semakan akan muncul jika ada kemungkinan maklumat sensitif.
+Senarai penuh laman yang disokong tersedia dalam halaman privasi dan dokumentasi extension.
 
-Privasi: koleksi dan tetapan disimpan dalam pelayar anda sahaja. Semakan SafePrompt berjalan sepenuhnya lokal. Tiada akaun, tiada analitik, tiada capaian laman selain ruang mesej laman AI yang dinyatakan.
-
-Maklum balas dan sokongan: gunakan pautan sokongan dalam senarai ini.
+Privasi: koleksi dan tetapan disimpan dalam pelayar anda sahaja. Tiada akaun, tiada analitik.
+```
 
 **Category** [REQUIRED]
 Productivity
@@ -129,4 +133,7 @@ Status Web Store semasa (2 Dis 2026) belum disemak — perlu log masuk dashboard
 - Sandaran automatik 0.2.0 belum diuji UAT pada Chrome sebenar; aliran permission berterusan (Chrome 122+) dan laluan Chrome lama perlu disahkan.
 
 ### Rejection History
-Tiada rekod penolakan dalam pakej serahan.
+| Tarikh | Versi | Sebab (ID) | Pembetulan | Diserahkan semula |
+|---|---|---|---|---|
+| 2026-12-02 | 0.6.0 draft | Keyword spam — Yellow Argon: senarai nama 10 laman AI dalam description ("ChatGPT, Gemini, Claude, ILMUchat, Kimi, DeepSeek, Mistral, Perplexity, Grok atau Copilot") | Description ditulis semula tanpa menyenaraikan nama laman; senarai laman dipindahkan ke privacy.html dan docs sahaja | Belum |
+
