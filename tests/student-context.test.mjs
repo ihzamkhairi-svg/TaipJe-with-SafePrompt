@@ -94,3 +94,32 @@ test('first-person prose secrets are masked with the value only',()=>{
 test('secret words in questions and definitions are not secrets',()=>{
  for(const text of ['Terangkan apa itu OTP.','Apakah maksud kata laluan yang kukuh?'])assert.equal(scan(text).findings.filter(f=>f.type==='secret').length,0,text);
 });
+test('Malaysian teacher-corpus rules: labelled addresses with intervening words',()=>{
+ assert.equal(scan('Alamat murid: No 12, Jalan Pasir Puteh, 31000 Batu Gajah, Perak.').findings.filter(f=>f.type==='address').length,1);
+ assert.equal(scan('Alamat rumah penjaga ialah Lot 45, Kampung Baru, Slim River.').findings.filter(f=>f.type==='address').length,1);
+});
+test('money in prose without labels: account numbers and income figures',()=>{
+ assert.equal(scan('Tabung kerosakan dipindahkan ke akaun bank 3054123456789 (BSN).').findings.filter(f=>f.type==='financial').length,1);
+ assert.equal(scan('Bapa murid bekerja sebagai pemandu lori, pendapatan RM2500 sebulan.').findings.filter(f=>f.type==='financial').length,1);
+ for(const t of ['Terangkan konsep akaun bank kepada murid tahun 5.','Yuran peperiksaan ialah RM180.','Kira jumlah yuran untuk 30 murid.'])assert.equal(scan(t).findings.filter(f=>f.type==='financial').length,0,t);
+});
+test('birth certificate number in prose without a label prefix',()=>{
+ assert.equal(scan('Sijil kelahiran murid bernombor 2005123456789.').findings.filter(f=>f.type==='identifier').length,1);
+});
+test('kes disiplin label and the name after discipline labels',()=>{
+ const text='Kes disiplin: Muhammad Danish telah diberi amaran kedua kerana ponteng.';
+ const r=scan(text);assert.equal(r.findings.filter(f=>f.type==='education').length,1);
+ assert.equal(r.findings.filter(f=>f.type==='person').length,1);
+ assert.equal(scan('Surat amaran: Nurul Aina binti Mohammad kerana ponteng.').findings.filter(f=>f.type==='person').length,1);
+});
+test('role word before a capitalised name and a personal-record verb',()=>{
+ assert.equal(scan('Murid Nazmi menghidap penyakit asma dan perlu ubat setiap pagi.').findings.filter(f=>f.type==='person').length,1);
+ assert.equal(scan('Pelajar Aiman diberi amaran kerana ponteng.').findings.filter(f=>f.type==='person').length,1);
+ for(const t of ['murid 4 Amanah menghidap asma','Murid berdisiplin dan rajin.','Murid Amanah perlu bantuan tambahan.'])assert.equal(scan(t).findings.filter(f=>f.type==='person').length,0,t);
+});
+test('anak saya names a minor in informal parent messages',()=>{
+ assert.equal(scan('madam, anak saya fahmi hafiz tidak sihat, demam panas').findings.filter(f=>f.type==='person').length,1);
+});
+test('health history in prose raises a warning',()=>{
+ for(const t of ['Pelajar itu ada sejarah sawan (epilepsi) dalam kelas.','Murid Nazmi menghidap penyakit asma.'])assert.ok(scan(t).warnings.length>=1,t);
+});

@@ -37,6 +37,10 @@
       add(start,start+value.length,'person','label');
     };
     for(const m of text.matchAll(/\b(?:nama[ \t]+(?:murid|pelajar|penuh|penjaga|ibu|bapa|guru|calon|peserta[ \t]+murid|klien[ \t]+murid|mbpk)|penjaga|guru[ \t]+(?:kelas|pembimbing)|student[ \t]+name)[ \t]*:[ \t]*([^\r\n\t;|,:]*)/giu))addName(m.index+m[0].length-m[1].length,m[1]);
+    for(const m of text.matchAll(/\b(?:kes\s+disiplin|surat\s+amaran|tarikh\s+lahir)[ \t]*:[ \t]*([^\r\n;]{2,80})/giu)){
+      const value=m[1].match(/\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*){0,3}(?:\s+(?:bin|binti|a\/l|a\/p)\s+\p{Lu}[\p{L}'’]*)?/u);
+      if(value)addName(m.index+m[0].lastIndexOf(value[0]),value[0]);
+    }
     // One-line CSV/TSV records: require a name header plus an education/contact header.
     // Quoted CSV cells retain original offsets; escaped quotes/multiline cells are not guessed.
     const cells=(line,delimiter)=>{
@@ -67,6 +71,9 @@
         const cell=row[table.nameIndex];addName(lineMatch.index+cell.offset,cell.value,true);
       }
     }
+    // 'Murid Nazmi menghidap ...': role word before a capitalised name followed by a
+    // personal-record verb; class names and topics never follow this shape.
+    match(/\b(?:[Pp]elajar|[Mm]urid)\s+(\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*){0,3}(?:\s+(?:bin|binti|bt)\s+\p{Lu}[\p{L}'’]*)?)(?=\s+(?:menghidap|menerima|diberi|dilaporkan|melaporkan|dibuang|bermasalah|didapati|telah|sedang|kerana)\b)/gu,'person',1);
     // Explicit student context supports prose without guessing arbitrary capitals.
     match(/\b(?:pelajar|murid)\s+bernama\s+([\p{L}][\p{L}'’ -]*?)(?=[,;.\n]|\s+(?:bernom(?:bor|or)|memasuki|menghidap|didiagnosis|dari|di|yang|dan)\b|$)/giu,'person',1);
     // Malay patronymic markers (bin/binti/bt, a/l, a/p) are explicit name signals in
@@ -75,14 +82,21 @@
     match(/(?<![\p{L}.])(\p{Lu}?[\p{Ll}'’]+\s+(?:bin|binti|bt|a\/l|a\/p)\s+\p{Lu}?[\p{Ll}'’]+(?:\s+\p{Lu}?[\p{Ll}'’]+)?)(?![\p{L}])/gu,'person',1);
     // A title followed by a name and a guardian/teacher role phrase identifies a person.
     match(/(?<![\p{L}])(?:puan|encik|cikgu|ustazah?|dr)\.?\s+(\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*)?)(?=\s+(?:ialah|ialah\s+penjaga|merupakan\s+penjaga|penjaga|ibu|bapa|guru)\b)/giu,'person',1);
-    match(/\balamat(?:\s+rumah)?\s*:\s*([^\n;]+)/gi,'address',1);
+    // Parent-message shape 'anak saya <name> ...': a named minor in informal messages.
+    match(/\banak\s+saya\s+(\p{Lu}?[\p{Ll}'’]+(?:\s+[\p{Ll}'’]+){0,3})/gu,'person',1);
+    match(/\balamat\s+(?:murid|pelajar|penjaga|rumah\s+penjaga)?[ \t]*(?:ialah|:)[ \t]*([^\n;]+)/gi,'address',1);
     // Explicit labels limit guesses: generic lessons about health/money are not records.
     const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
     match(/\b(?:otp|tac|pin|refresh[_ -]?token|bearer)\s*[:=]\s*([^\s;,]+)/gi,'secret',1);
     match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1);
+    match(/\bsijil\s+kelahiran[^\n.]{0,20}?(?:bernombor|no\.?|:)?\s*((?=\d)\d{10,16})\b/gi,'identifier',1);
     record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
+    // Money in prose: a long account number near a finance word, or an explicit income
+    // figure, without any label. Lessons about money concepts stay untouched.
+    match(/\b(?:akaun|bank|tabung|yuran|sumbangan)[^\n.]{0,30}?\b(\d{10,17})\b/gi,'financial',1);
+    match(/\b(?:pendapatan|gaji|bayaran)[^\n.]{0,20}?(?:RM|rm)\s?([\d,]+(?:\.\d{2})?)/g,'financial',1);
     record('diagnosis|rekod\\s*kesihatan|penyakit|alahan|ketidakupayaan|rekod\\s*kaunseling','health');
-    record('markah(?:\\s+[\\p{L} ]{1,30})?|rekod\\s*disiplin|kesalahan\\s*disiplin|intervensi|ulasan\\s*prestasi','education');
+    match(new RegExp('\\b(?:markah(?:\\s+[\\p{L} ]{1,30})?|rekod\\s*disiplin|kesalahan\\s*disiplin|kes\\s*disiplin|intervensi|ulasan\\s*prestasi)\\s*[:=]\\s*([^\\n;|\\t\\p{Lu}]{1,40})','giu'),'education',1);
     record('masalah\\s*keluarga|status\\s*penjaga|status\\s*perkahwinan','family');
     if(found.some(f=>['person','id','identifier'].includes(f.type))){
       match(/\b(?:tahap[ \t]+penguasaan|PBD|UASA|ulasan[ \t]+guru|program[ \t]+pemulihan)[ \t]*[:=][ \t]*([^\r\n;|\t.]+)/giu,'education',1);
@@ -104,7 +118,7 @@
     const warnings=[];
     // First-person health statements carry personal medical context without a label;
     // they warn instead of masking, keeping generic health lessons untouched.
-    if(/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');
+    if(/\b(?:sejarah\s+(?:sawan|penyakit|kesihatan)|epilepsi)\b/i.test(text)||/\bmurid\s+\p{Lu}[\p{L}'’]*\s+(?:menghidap|menghidapi|mengalami|perlu\s+ubat)\b/iu.test(text)||/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');
     if(selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier')&&/\bkelas\s*(?::\s*|\d)/iu.test(text))warnings.push('Kelas bersama nama atau nombor pengenalan boleh mengenal pasti murid. Pertimbangkan membuang nama kelas jika tidak diperlukan.');
     const empty=[...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m=>m[1]);
     if(empty.length)warnings.push('Masih terdapat medan belum diganti: '+[...new Set(empty)].join(', '));
