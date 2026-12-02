@@ -3,19 +3,20 @@
 Arahan ini dijalankan dari root pakej serahan. Node v24.19.0 dan Python 3.14.7 digunakan untuk pemeriksaan serahan. Suite teras menggunakan modul terbina dalam Node dan runtime produk yang sudah dibekalkan.
 
 ```powershell
-node --test experiments/reviews-v0111/tests/*.test.mjs
-node experiments/reviews-v0111/tests/extension-check.cjs
+node --test tests/*.test.mjs
+node tests/extension-check.cjs
 node research/safeprompt-my-library/scripts/validate.mjs
 python tools/package.py
-python tools/verify-handoff.py
 ```
 
-tools/package.py menghasilkan dist/TaipJe-{version}-UAT.zip dengan manifest.json pada akar ZIP serta package.json yang mengandungi hash. Ia menyemak setiap byte selepas ZIP dibina. Skrip legacy asal bergantung pada baseline dengan laluan komputer CikguIK, maka pakej serahan menyediakan pembungkus portable. Kod extension disalin byte-for-byte daripada sumber asal.
+Suite teras merangkumi tests/backup.test.mjs (enjin sandaran automatik dengan dependency diinject) dan ujian pasangan rules prosa Melayu dalam tests/student-context.test.mjs. Aliran backup dipanggil dari Manager sahaja; content script tidak terlibat.
+
+tools/package.py menghasilkan dist/TaipJe-{version}-UAT.zip dari folder extension/ sahaja, dengan manifest.json pada akar ZIP serta package.json yang mengandungi hash. Ia menyemak setiap byte selepas ZIP dibina. Kod extension disalin byte-for-byte daripada sumber asal.
 
 ## Chrome sebenar
 
-1. Eksport sandaran koleksi melalui Manager.
-2. Buka chrome://extensions, hidupkan Developer mode dan Load unpacked folder experiments/reviews-v0111/extension.
+1. Eksport sandaran koleksi melalui Manager, atau gunakan Sandaran automatik (pilih folder sekali).
+2. Buka chrome://extensions, hidupkan Developer mode dan Load unpacked folder extension.
 3. Refresh tab AI. Sahkan nombor versi pada panel dan gunakan satu pemasangan yang dikenal pasti untuk mengelakkan kekeliruan versi.
 4. Jalankan matriks docs/VERIFICATION.md. Reload extension selepas perubahan dan refresh tab AI.
 5. Untuk pemulihan, gunakan ZIP asal releases/ dengan backup koleksi. Jangan bergantung pada uninstall untuk menyimpan data.

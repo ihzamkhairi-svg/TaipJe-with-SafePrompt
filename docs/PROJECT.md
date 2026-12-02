@@ -16,6 +16,7 @@ TaipJe with SafePrompt ialah Chrome Extension Manifest V3 untuk menyimpan dan me
 | ai-background.mjs, offscreen.mjs, offscreen.html | Pengurusan kerja inferens dalam offscreen document |
 | ai-engine.mjs, ai-worker.js, ai-core.mjs | Worker, tokenizer, chunk, penukaran span dan ONNX inference |
 | popup.html/mjs, manager.html/mjs | Carian, salin, pengurusan kategori, koleksi, tong sampah dan sandaran |
+| backup.mjs | Sandaran automatik lokal melalui File System Access API; handle folder dalam IndexedDB |
 | education-pack.mjs, portfolio-template.mjs, chibi-template.mjs, visual-templates.mjs | Templat contoh |
 | review-state.mjs | Keadaan peringatan ulasan lokal |
 | ai/, vendor/, licenses/ | Model, tokenizer, runtime serta atribusi |
@@ -27,6 +28,7 @@ TaipJe with SafePrompt ialah Chrome Extension Manifest V3 untuk menyimpan dan me
 - SafePrompt aktif secara lalai. Tetapan disimpan lokal dan perubahan dimaklumkan kepada tab berkaitan.
 - Paste teks menjalani rules dan bantuan model lokal. Semakan lengkap tanpa padanan atau amaran terus memasukkan teks. Padanan, amaran atau semakan tidak lengkap membuka panel semakan.
 - Panel memaparkan teks asal dan selepas penyamaran. Pengguna boleh menyunting cadangan, memilih versi disamarkan, mengedit maklumat, memilih asal atau membatalkan.
+- Sandaran automatik 0.2.0: pilih folder sekali dalam Manager; salinan JSON bertarikh (5 terkini) ditulis selepas koleksi berubah dan semasa Manager dibuka. Kegagalan dipaparkan pada baris status; butang Sandarkan sekarang boleh memberi kebenaran semula. Chrome lama boleh gunakan Eksport manual.
 - Versi 0.1.30 membaca text/plain untuk clipboard yang turut mempunyai imej. Tab dan baris asal dihantar ke aliran semakan. Image-only menggunakan paste native. SafePrompt OFF menggunakan paste native.
 - Ketika kedudukan kursor tidak sah, UI menerangkan cara klik editor dan paste semula. Pemasukan yang tidak dapat disahkan menyediakan salinan manual supaya pengguna boleh memeriksa pendua.
 - Tambah templat contoh mengelakkan menimpa pintasan aktif atau tong sampah yang sudah ada.

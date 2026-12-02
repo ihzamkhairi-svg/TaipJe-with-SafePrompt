@@ -110,6 +110,7 @@ Laman website projek (snapshot site/ dalam pakej serahan; status deployment live
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.2.0 | 2026-12-02 | Sandaran automatik lokal: fail JSON bertarikh ke folder pilihan pengguna (retention 5, tiada permission baharu); rules SafePrompt konteks Melayu (nama patronimik dalam prosa, penjaga ber gelaran, kesihatan orang pertama sebagai amaran, rahsia prosa) dengan ujian pasangan allow. | Draft — belum dihantar |
 | 0.1.30 | 2026-12-02 | Paste Excel/Google Sheets: clipboard campuran teks+imej diproses teks sekali, kekalkan tab/baris, elak lampiran imej melalui aliran intercept; laluan native untuk image-only dan SafePrompt OFF. | Draft dimuat naik 9 Nov (rekod chat); status published semasa belum disemak |
 | 0.1.27 | (tarikh dashboard) | Versi terdahulu | Published pada 9 Nov (rekod chat) |
 
@@ -123,6 +124,7 @@ Status Web Store semasa (2 Dis 2026) belum disemak — perlu log masuk dashboard
 - Chrome desktop 116+ sahaja; browser/telefon lain tidak disokong.
 - Library sintetik dalam research/ ialah bahan evaluasi/latihan, bukan data murid sebenar, dan belum dilatih ke pemberat model.
 - UAT paste 0.1.30 pada empat laman AI belum disahkan pada sesi serahan 2 Dis 2026.
+- Sandaran automatik 0.2.0 belum diuji UAT pada Chrome sebenar; aliran permission berterusan (Chrome 122+) dan laluan Chrome lama perlu disahkan.
 
 ### Rejection History
 Tiada rekod penolakan dalam pakej serahan.

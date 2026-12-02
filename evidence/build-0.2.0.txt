@@ -1,0 +1,16 @@
+Build 0.2.0 — 2 Disember 2026 (ILMUcode workspace)
+
+ℹ tests 124
+ℹ suites 0
+ℹ pass 124
+ℹ fail 0
+
+Manifest, permissions, packaged references and inline-script checks passed.
+Package bytes: 25299098
+
+  "families": 66,
+  "errors": [],
+  "passed": true
+}
+
+{"version": "0.2.0", "files": 44, "sha256": "9142fd702b2a40f5d8b23df417a5362d44aa600969aea38130ca35bd6cdddc53", "zipBytes": 14377973}
