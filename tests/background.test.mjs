@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 let listener,stored={},access='';
-globalThis.chrome={runtime:{id:'test-extension',getURL:file=>'chrome-extension://test-extension/'+file,onMessage:{addListener:fn=>{listener=fn;}}},storage:{local:{get:async()=>structuredClone(stored),set:async data=>{stored=structuredClone(data);},setAccessLevel:async({accessLevel})=>{access=accessLevel;}}}};
+globalThis.chrome={runtime:{id:'test-extension',getURL:file=>'chrome-extension://test-extension/'+file,onMessage:{addListener:fn=>{listener=fn;}}},storage:{local:{get:async()=>structuredClone(stored),set:async data=>{stored=structuredClone(data);},setAccessLevel:async({accessLevel})=>{access=accessLevel;}}},tabs:{created:[],create:async({url})=>{globalThis.chrome.tabs.created.push(url);}}};
 await import('../extension/background.js');
 const send=(message,sender)=>new Promise(resolve=>listener(message,sender,resolve));
 const manager={id:'test-extension',url:'chrome-extension://test-extension/manager.html'};
@@ -38,6 +38,17 @@ test('SafePrompt settings persist through trusted background and reject invalid 
  for(const sender of [{...content,url:'https://evil.example/'},{...content,frameId:1},{...content,id:'other'}])assert.equal((await send({type:'safe-setting',action:'set',enabled:true},sender)).ok,false);
  assert.equal((await send({type:'safe-setting',action:'set',enabled:'false'},content)).ok,false);
  assert.equal((await send({type:'safe-setting',action:'get'},content)).enabled,false);
+});
+
+test('open-manager opens the Manager tab for trusted senders only',async()=>{
+ const content={id:'test-extension',frameId:0,url:'https://chatgpt.com/'};
+ const before=chrome.tabs.created.length;
+ assert.equal((await send({type:'open-manager',prompt:'abc-123'},content)).ok,true);
+ assert.equal(chrome.tabs.created.length,before+1);
+ assert.match(chrome.tabs.created.at(-1),/manager\.html#prompt=abc-123$/);
+ assert.equal((await send({type:'open-manager',prompt:'abc'},manager)).ok,true);
+ for(const sender of [{...content,url:'https://evil.example/'},{...content,id:'other'}])assert.equal((await send({type:'open-manager',prompt:'abc'},sender)).ok,false);
+ assert.equal(chrome.tabs.created.length,before+2);
 });
 
 test('ILMU chat can read active prompts and settings but cannot mutate the collection',async()=>{

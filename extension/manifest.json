@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TaipJe with SafePrompt",
   "short_name": "TaipJe",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Simpan prompt sendiri, guna semula melalui /pintasan. SafePrompt membantu menyemak data sensitif dalam teks copy-paste secara lokal.",
   "minimum_chrome_version": "116",
   "permissions": [

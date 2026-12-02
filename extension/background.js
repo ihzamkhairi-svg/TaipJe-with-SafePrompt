@@ -17,6 +17,12 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     if(!trusted&&!contentSender(sender)){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
     aiRequest(message,sender).then(respond,()=>respond({ok:false,error:'AI lokal tidak tersedia. Cuba lagi atau gunakan semakan asas.'}));return true;
   }
+  if(message?.type==='open-manager'){
+    if(!(trusted||contentSender(sender))){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
+    const hash=typeof message.prompt==='string'&&message.prompt.length<100?'#prompt='+encodeURIComponent(message.prompt):'';
+    chrome.tabs.create({url:chrome.runtime.getURL('manager.html'+hash)});
+    respond({ok:true});return true;
+  }
   if(message?.type==='safe-setting'){
     if(!trusted&&!contentSender(sender)){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
     if(message.action!=='get'&&!(message.action==='set'&&typeof message.enabled==='boolean')){respond({ok:false,error:'Tetapan tidak sah.'});return false;}
