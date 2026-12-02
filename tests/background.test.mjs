@@ -64,4 +64,7 @@ test('ILMU chat can read active prompts and settings but cannot mutate the colle
  }
  assert.equal((await send({type:'active'},{...content,url:'https://chat.ilmu.ai/chat/demo-conversation'})).ok,true);
  assert.equal((await send({type:'active'},{...content,url:'https://chat.ilmu.ai/education'})).ok,true);
+ // The 0.4.0 site additions are trusted like the other matched hosts.
+ for(const host of ['https://www.kimi.ai/en','https://kimi.ai/','https://chat.deepseek.com/','https://chat.mistral.ai/chat','https://www.perplexity.ai/','https://grok.com/','https://copilot.microsoft.com/'])assert.equal((await send({type:'active'},{...content,url:host})).ok,true,host);
+ for(const sender of [{...content,url:'https://kimi.ai.evil.example/'},{...content,url:'https://deepseek.com/'},{...content,url:'https://mistral.ai/'},{...content,url:'https://perplexity.ai/'},{...content,url:'https://x.com/'},{...content,url:'https://microsoft.com/'}])assert.equal((await send({type:'active'},sender)).ok,false,sender.url);
 });

@@ -59,6 +59,7 @@ Semak semula aset terdahulu dalam dashboard; tangkapan 0.1.30 perlu menunjukkan 
 | gemini.google.com (content_scripts) | content script matches | Sama seperti atas, untuk ruang mesej Gemini. |
 | claude.ai (content_scripts) | content script matches | Sama seperti atas, untuk ruang mesej Claude. |
 | chat.ilmu.ai (content_scripts) | content script matches | Sama seperti atas, untuk seluruh laman ILMUchat termasuk ruang mesej /chat dan /education. |
+| kimi.ai, chat.deepseek.com, chat.mistral.ai, www.perplexity.ai, grok.com, copilot.microsoft.com (content_scripts) | content script matches | Sama seperti laman atas, untuk ruang mesej Kimi, DeepSeek, Mistral, Perplexity, Grok dan Copilot. |
 
 Tiada `host_permissions`, tiada `<all_urls>`. CSP disekat kepada `self`; tiada capaian rangkaian keluar dalam kod extension.
 

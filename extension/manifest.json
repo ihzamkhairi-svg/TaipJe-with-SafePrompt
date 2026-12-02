@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TaipJe with SafePrompt",
   "short_name": "TaipJe",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Simpan prompt sendiri, guna semula melalui /pintasan. SafePrompt membantu menyemak data sensitif dalam teks copy-paste secara lokal.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -39,7 +39,14 @@
         "https://chatgpt.com/*",
         "https://gemini.google.com/*",
         "https://claude.ai/*",
-        "https://chat.ilmu.ai/*"
+        "https://chat.ilmu.ai/*",
+        "https://kimi.ai/*",
+        "https://www.kimi.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.mistral.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://grok.com/*",
+        "https://copilot.microsoft.com/*"
       ],
       "js": [
         "safeprompt.js",

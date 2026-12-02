@@ -3,7 +3,7 @@ const reviewStore=createReviewStore(chrome.storage.local);
 import {createRepository,UserError} from './domain.mjs';
 import {aiRequest} from './ai-background.mjs';
 const repository=createRepository(chrome.storage.local);
-const hosts=new Set(['chatgpt.com','gemini.google.com','claude.ai','chat.ilmu.ai']);
+const hosts=new Set(['chatgpt.com','gemini.google.com','claude.ai','chat.ilmu.ai','kimi.ai','www.kimi.ai','chat.deepseek.com','chat.mistral.ai','www.perplexity.ai','grok.com','copilot.microsoft.com']);
 function managerSender(sender) {
   return sender.id===chrome.runtime.id && [chrome.runtime.getURL('manager.html'),chrome.runtime.getURL('popup.html')].includes((sender.url||'').split('?')[0].split('#')[0]);
 }

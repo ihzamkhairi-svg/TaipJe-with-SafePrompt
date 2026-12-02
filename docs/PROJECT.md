@@ -1,6 +1,6 @@
 # Produk dan architecture semasa
 
-TaipJe with SafePrompt ialah Chrome Extension Manifest V3 untuk menyimpan dan menggunakan semula prompt sendiri serta membantu menyemak maklumat sensitif dalam teks yang ditampal. Sokongan manifest meliputi https://chatgpt.com/*, https://gemini.google.com/*, https://claude.ai/* dan https://chat.ilmu.ai/*. Sasaran Chrome desktop minimum 116 dalam manifest. Sokongan browser atau telefon lain memerlukan ujian berasingan.
+TaipJe with SafePrompt ialah Chrome Extension Manifest V3 untuk menyimpan dan menggunakan semula prompt sendiri serta membantu menyemak maklumat sensitif dalam teks yang ditampal. Sokongan manifest meliputi https://chatgpt.com/*, https://gemini.google.com/*, https://claude.ai/*, https://chat.ilmu.ai/*, https://kimi.ai/*, https://www.kimi.ai/*, https://chat.deepseek.com/*, https://chat.mistral.ai/*, https://www.perplexity.ai/*, https://grok.com/* dan https://copilot.microsoft.com/*. Sasaran Chrome desktop minimum 116 dalam manifest. Sokongan browser atau telefon lain memerlukan ujian berasingan.
 
 ## Peta sumber aktif
 
