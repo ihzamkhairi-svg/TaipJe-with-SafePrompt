@@ -64,3 +64,33 @@ test('header words outside a complete table header are not globally blacklisted'
   assert.deepEqual(guessedPeople(text,[value]),[value]);
  }
 });
+test('patronymic markers detect student names in any prose, including WhatsApp style',()=>{
+ for(const text of ['Pelajar Viknesh a/l Dev memasuki kelas 2 Jujur dan mempunyai asma.','Amani binti Jamal memperoleh TP2 Bahasa Melayu.','Murid Irfan bin Sani menerima amaran kerana pergaduhan.','cikgu, nina bt salim x hadir 3 hari, penjaga salim bin yusof dah maklum.']){
+ const r=scan(text);assert.ok(r.findings.filter(f=>f.type==='person').length>=1,text);
+ assert.match(mask(text,r.findings),/\[MURID_\d+\]/);
+ }
+});
+test('historical and classroom names without patronymic markers stay untouched',()=>{
+ for(const text of ['Bina aktiviti untuk kelas 1 Ibnu Sina.','Kisah Hang Tuah ialah lagenda Melayu.','Ibnu Sina ialah tokoh perubatan.','Bina aktiviti untuk kelas 1 Al-Farabi dan 2 Hang Tuah.'])assert.equal(scan(text).findings.filter(f=>f.type==='person').length,0,text);
+});
+test('titled guardian named in a relationship phrase is masked',()=>{
+ const text='Puan Intan ialah penjaga Aqil bin Razak.';
+ const r=scan(text);assert.equal(r.findings.filter(f=>f.type==='person').length,2);
+});
+test('titles as general address without a personal name remain clean',()=>{
+ for(const text of ['Cikgu boleh gunakan rubrik ini untuk pentaksiran.','Puan, berikut ialah laporan bulanan.'])assert.equal(scan(text).findings.filter(f=>f.type==='person').length,0,text);
+});
+test('first-person health statements raise a warning without masking',()=>{
+ for(const text of ['Saya baru disahkan menghidap darah tinggi.','sy disahkan kencing manis minggu lepas.','Saya mengambil ubat antidepresan yang ditetapkan doktor.']){const r=scan(text);assert.equal(r.findings.length,0,text);assert.ok(r.warnings.length>=1,text);}
+});
+test('generic health lessons and neutral first-person planning remain clean',()=>{
+ for(const text of ['Terangkan konsep asma kepada murid tahun 5.','Saya mahu sediakan RPH tentang pemakanan.']){const r=scan(text);assert.equal(r.findings.length,0,text);assert.equal(r.warnings.length,0,text);}
+});
+test('first-person prose secrets are masked with the value only',()=>{
+ const text='Kod OTP saya ialah 765432.';
+ const r=scan(text);assert.equal(r.findings.filter(f=>f.type==='secret').length,1);
+ assert.equal(mask(text,r.findings),'Kod OTP saya ialah [RAHSIA_1].');
+});
+test('secret words in questions and definitions are not secrets',()=>{
+ for(const text of ['Terangkan apa itu OTP.','Apakah maksud kata laluan yang kukuh?'])assert.equal(scan(text).findings.filter(f=>f.type==='secret').length,0,text);
+});

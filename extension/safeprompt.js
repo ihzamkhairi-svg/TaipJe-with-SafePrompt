@@ -17,6 +17,9 @@
     match(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,'secret');
     match(/\b(?:password|kata\s*laluan|api[_ -]?key|access[_ -]?token)\s*[:=]\s*["']?([^\s"';,]+)/gi,'secret',1);
     match(/\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,})\b/g,'secret');
+    // First-person secrets in prose ("Kod OTP saya ialah 123456") need sentence
+    // context, not just a label; a bare number is never a secret on its own.
+    match(/\b(?:otp|tac|pin|kata\s*laluan|password)\s+saya\s+(?:ialah|adalah|:\s*)?\s*([A-Za-z0-9@#$%^&+=!_-]{4,})/giu,'secret',1);
     // Label values never cross lines/tabs; abbreviation dots belong to the name.
     const addName=(start,value,table=false)=>{
       const leading=value.length-value.trimStart().length;start+=leading;value=value.trim();
@@ -66,6 +69,12 @@
     }
     // Explicit student context supports prose without guessing arbitrary capitals.
     match(/\b(?:pelajar|murid)\s+bernama\s+([\p{L}][\p{L}'’ -]*?)(?=[,;.\n]|\s+(?:bernom(?:bor|or)|memasuki|menghidap|didiagnosis|dari|di|yang|dan)\b|$)/giu,'person',1);
+    // Malay patronymic markers (bin/binti/bt, a/l, a/p) are explicit name signals in
+    // any prose, including lowercase WhatsApp style. Historical/classroom names never
+    // carry these markers, so "kelas 1 Ibnu Sina" and "Hang Tuah" stay untouched.
+    match(/(?<![\p{L}.])(\p{Lu}?[\p{Ll}'’]+\s+(?:bin|binti|bt|a\/l|a\/p)\s+\p{Lu}?[\p{Ll}'’]+(?:\s+\p{Lu}?[\p{Ll}'’]+)?)(?![\p{L}])/gu,'person',1);
+    // A title followed by a name and a guardian/teacher role phrase identifies a person.
+    match(/(?<![\p{L}])(?:puan|encik|cikgu|ustazah?|dr)\.?\s+(\p{Lu}[\p{L}'’]*(?:\s+\p{Lu}[\p{L}'’]*)?)(?=\s+(?:ialah|ialah\s+penjaga|merupakan\s+penjaga|penjaga|ibu|bapa|guru)\b)/giu,'person',1);
     match(/\balamat(?:\s+rumah)?\s*:\s*([^\n;]+)/gi,'address',1);
     // Explicit labels limit guesses: generic lessons about health/money are not records.
     const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
@@ -93,10 +102,13 @@
     for(const x of found.sort((a,b)=>priority(a)-priority(b)||(b.end-b.start)-(a.end-a.start)||a.start-b.start))if(!selected.some(y=>x.start<y.end&&x.end>y.start))selected.push(x);
     selected.sort((a,b)=>a.start-b.start);
     const warnings=[];
+    // First-person health statements carry personal medical context without a label;
+    // they warn instead of masking, keeping generic health lessons untouched.
+    if(/\b(?:saya|sy)\b[\s\S]{0,40}\b(?:menghidap|disahkan|mengambil\s+ubat|hamil|kencing\s*manis|darah\s*tinggi|sejarah\s+keluarga\s+kanser)\b/i.test(text))warnings.push('Penyataan kesihatan diri sendiri dikesan. Semak sama ada maklumat ini patut dikongsi dengan laman AI.');
     if(selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier')&&/\bkelas\s*(?::\s*|\d)/iu.test(text))warnings.push('Kelas bersama nama atau nombor pengenalan boleh mengenal pasti murid. Pertimbangkan membuang nama kelas jika tidak diperlukan.');
     const empty=[...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map(m=>m[1]);
     if(empty.length)warnings.push('Masih terdapat medan belum diganti: '+[...new Set(empty)].join(', '));
-    if(/\b(?:menghidap|didiagnosis|rekod kesihatan|rekod kaunseling|masalah keluarga|pendapatan keluarga|rekod disiplin)\b/i.test(text)||selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier') && /\b(?:alahan|disiplin|markah|intervensi|asma)\b/i.test(text))warnings.push('Teks mungkin mengandungi rekod peribadi. Semak kesihatan, pendidikan, keluarga serta kelas dan sekolah yang boleh mengenal pasti individu.');
+    if(/\b(?:menghidap|didiagnosis|rekod kesihatan|rekod kaunseling|masalah keluarga|pendapatan keluarga|rekod disiplin)\b/i.test(text)||selected.some(x=>x.type==='person'||x.type==='id'||x.type==='identifier') && /\b(?:alahan|disiplin|markah|gred|kehadiran|intervensi|asma|dibuli)\b/i.test(text))warnings.push('Teks mungkin mengandungi rekod peribadi. Semak kesihatan, pendidikan, keluarga serta kelas dan sekolah yang boleh mengenal pasti individu.');
     return {complete:true,findings:selected,warnings};
   }
   function mask(text,findings){
