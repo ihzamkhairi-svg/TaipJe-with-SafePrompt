@@ -35,6 +35,10 @@ Penyamaran menggunakan label **bermakna**: `[NAMA_1]`/`[MURID_1]` (ikut konteks)
 - **Semua lokal** — model NER kecil berjalan dalam offscreen document; tiada rangkaian keluar, tiada akaun, tiada analitik
 - **10 laman AI disokong** — ChatGPT, Gemini, Claude, ILMUchat, Kimi, DeepSeek, Mistral, Perplexity, Grok, Copilot
 
+## Paparan
+
+*(Ruang untuk tangkapan skrin — akan ditambah semasa UAT: menu `/pintasan` pada laman AI, panel semakan asal-vs-disamarkan, dan pengurus koleksi.)*
+
 ## Muat cuba
 
 ```
