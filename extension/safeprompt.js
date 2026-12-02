@@ -10,6 +10,21 @@
     const add=(start,end,type,source='pattern',label)=>{if(Number.isInteger(start)&&end>start&&end<=text.length)found.push(label?{start,end,type,source,label}:{start,end,type,source});};
     const match=(re,type,group=0,label)=>{for(const m of text.matchAll(re)){const offset=group?m[0].lastIndexOf(m[group]):0;add(m.index+offset,m.index+offset+m[group].length,type,'pattern',label);}};
     match(/(?<![\p{L}\p{N}])\d{6}[- ]\d{2}[- ]\d{4}(?![\p{L}\p{N}])/gu,'id');
+    // Systems such as JPJ, LHDN and school records print the IC without dashes.
+    match(/(?:\b(?:\.?\s*(?:pengenalan|kp|ic|mykad|mykid|mypr)|mykid|mykad|mypr)\b[^\n]{0,30}?)\b(\d{12})\b/gi,'id',1,'NO_KP');
+    // LHDN tax reference numbers (TIN): individual, company and employer prefixes.
+    match(/\b(?:(?:no\.?\s*)?rujukan\s*cukai|TIN|LHDN|hasil)[^\n]{0,30}\b((?:IG|OG|SG|CS|FA|TA|TC|TN|TP|TR|PT|LE)?\s?\d{9,11})\b/gi,'identifier',1,'NO_RUJUKAN_CUKAI');
+    match(/(?<![A-Z0-9])\b[CDEFJ]\s?\d{10,11}\b(?![A-Z0-9])/g,'identifier',0,'NO_RUJUKAN_CUKAI');
+    // Uniformed services: police service numbers RF######, staff and salary numbers.
+    match(/\b(?:no\.?\s*(?:polis|tentera|kakitangan|gaji|pekerja)|RF)\b[^\n]{0,15}\b(RF\d{5,6}B?|[A-Z]?\d{5,8})\b/gi,'identifier',1,'NO_PEKERJA');
+    // School records: admission and registration numbers ####/##, exam angka giliran and desk numbers.
+    match(/\b(?:(?:bil\.?|no\.?)\s*(?:kemasukan|pendaftaran|meja)|angka\s+giliran)\b[^\n]{0,20}\b(\d{3,6}(?:\/\d{2})?|[A-Z]{1,2}\d{5,7})\b/gi,'identifier',1,'NO_SEKOLAH');
+    // University matriculation numbers such as A18CS0123.
+    match(/(?<![A-Z0-9])\b([A-Z]\d{2}[A-Z]{2,4}\d{3,5})\b(?![A-Z0-9])/g,'identifier',1,'NO_MATRIK');
+    // Iban patronymic 'anak' between two name-like tokens.
+    match(/\b(\p{Lu}?[a-z'’]+(?: \p{Lu}?[a-z'’]+)? anak \p{Lu}?[a-z'’]+)\b/gu,'person',1);
+    // Land titles and lots: HS(D)/Geran/Pajakan/PT/Lot with numbers.
+    match(/\b((?:H[SP](?:\(\D\)|\M)|Geran(?: \s?Mukim)?|Pajakan|GM|PM|PN|Lot|PT)\s?\d{3,6})\b/g,'identifier',1,'NO_HAKMILIK');
     match(/\b(?:mykad|mykid|ic|no\.?\s*kp|kad pengenalan)\s*[:#-]?\s*(\d{12})\b/giu,'id',1);
     match(/(?<!\d)(?:\+?60[- ]?|0)1\d[- ]?\d{3,4}[- ]?\d{4}(?!\d)/g,'phone');
     match(/(?<!\d)(?:\+?60[- ]?|0)[3-9][- ]?\d{3,4}[- ]?\d{4}(?!\d)/g,'phone');
@@ -95,6 +110,14 @@
     match(/\bRUKO\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'RUKO');
     match(/\b(?:LP|SR)[.\/-]?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'NOMBOR_LAPORAN');
     match(/\bsijil\s+kelahiran[^\n.]{0,20}?(?:bernombor|no\.?|:)?\s*((?=\d)\d{10,16})\b/gi,'identifier',1);
+    // Verified official-form label vocabulary (JPN, MOH, KWSP, JPJ, school forms).
+        record('(?:no\\.?\\s*)?(?:hp|tel\\.?\\s*bimbit|telefon(?:[ ]?(?:rumah|bimbit|pejabat|penjaga))?)','phone');
+        record('(?:emel|e-mel|alamat\\s*emel|email)','email');
+        record('(?:no\\.?\\s*)?(?:sijil[ ]?(?:lahir|kelahiran)|surat[ ]?beranak)','identifier');
+        record('umur|jantina|agama|bangsa|keturunan|suku[ ]?keturunan|warganegara|kewarganegaraan','identifier');
+        record('pekerjaan','identifier');
+        record('(?:nama[ ]|no[ ]?)?(?:pasport|passport|plks|i-kad|i[ ]?kad|pas[ ]?(?:kerja|lawatan)|visa|jenis[ ]?pas)','identifier');
+        record('(?:no\\.?\\s*)?(?:daftar[ ]?(?:hospital|klinik)|pendaftaran|ward|nama[ ]?wad)','identifier');
     record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
     // Money in prose: a long account number near a finance word, or an explicit income
     // figure, without any label. Lessons about money concepts stay untouched.

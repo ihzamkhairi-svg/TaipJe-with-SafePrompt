@@ -160,3 +160,25 @@ test('masking labels adapt to context and rule specificity',()=>{
  const report='Laporan polis: LP/2026/4455/K. NOKTA 8802. MRN 2233445556.';
  assert.equal(mask(report,scan(report).findings),'Laporan polis: [NOMBOR_LAPORAN_1]/K. [NOKTA_1]. MRN [NO_REKOD_PERUBATAN_1].');
 });
+test('Malaysian institutional identifier formats from the context research',()=>{
+ assert.equal(scan('No Pengenalan: 920514145702').findings.filter(f=>f.type==='id').length,1);
+ assert.equal(scan('MyKid murid: 151230075123').findings.filter(f=>f.type==='id').length,1);
+ assert.equal(scan('No Rujukan Cukai: SG 01234567000').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('TIN: C20880050010').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No Polis: RF45231').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Bil. Kemasukan Sekolah: 4887/10').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Matric: A18CS0123').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No. Hakmilik: HS(D) 67890').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Lot 1234 Mukim Plentong').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('Roland anak Kana').findings.filter(f=>f.type==='person').length,1);
+});
+test('official-form label vocabulary detects values with specific labels',()=>{
+ assert.equal(scan('No. HP: 012-3456789').findings.filter(f=>f.type==='phone').length,1);
+ assert.equal(scan('Emel: demo@example.test').findings.filter(f=>f.type==='email').length,1);
+ assert.equal(scan('No. PLKS: 14123456789').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No. Daftar Hospital: 8437215').findings.filter(f=>f.type==='identifier').length,1);
+ assert.equal(scan('No. Sijil Lahir: BW 25042').findings.filter(f=>f.type==='identifier').length,1);
+});
+test('generic usage of new label words stays clean',()=>{
+ for(const t of ['Umur purata kelas ialah 11 tahun.','Agama Islam ialah agama rasmi persekutuan.','Senaraikan pekerjaan dalam sektor pertanian.','Tarikh lahir seseorang ditentukan JPN.'])assert.equal(scan(t).findings.length,0,t);
+});
