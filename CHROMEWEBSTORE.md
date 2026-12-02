@@ -110,6 +110,7 @@ Laman website projek (snapshot site/ dalam pakej serahan; status deployment live
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.2.1 | 2026-12-02 | Widened ILMUchat support to the whole chat.ilmu.ai site (previously /chat/ only). Patch fix from UAT report. | Draft — belum dihantar |
 | 0.2.0 | 2026-12-02 | Sandaran automatik lokal: fail JSON bertarikh ke folder pilihan pengguna (retention 5, tiada permission baharu); rules SafePrompt konteks Melayu (nama patronimik dalam prosa, penjaga ber gelaran, kesihatan orang pertama sebagai amaran, rahsia prosa) dengan ujian pasangan allow. | Draft — belum dihantar |
 | 0.1.30 | 2026-12-02 | Paste Excel/Google Sheets: clipboard campuran teks+imej diproses teks sekali, kekalkan tab/baris, elak lampiran imej melalui aliran intercept; laluan native untuk image-only dan SafePrompt OFF. | Draft dimuat naik 9 Nov (rekod chat); status published semasa belum disemak |
 | 0.1.27 | (tarikh dashboard) | Versi terdahulu | Published pada 9 Nov (rekod chat) |

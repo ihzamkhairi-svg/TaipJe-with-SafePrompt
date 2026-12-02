@@ -1,0 +1,11 @@
+Build 0.2.1 — 2 Disember 2026 (ILMUchat site-wide fix a061270 + version bump)
+
+ℹ tests 124
+ℹ suites 0
+ℹ pass 124
+ℹ fail 0
+
+Manifest, permissions, packaged references and inline-script checks passed.
+Package bytes: 25299098
+
+{"version": "0.2.1", "files": 44, "sha256": "18ffb2948e372976803f9f3089f25adb03815be73129e57029b5f77aa4ab6db6", "zipBytes": 14377986}
