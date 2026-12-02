@@ -57,6 +57,8 @@ Ujian: `node --test tests/*.test.mjs` (145 ujian) · Binaan ZIP: `python tools/p
 | `research/` | Library sintetik untuk evaluasi SafePrompt |
 | `concepts_brief.md` | Rancangan penambahbaikan (EGM) |
 | `CHROMEWEBSTORE.md` | Metadata senarai Chrome Web Store |
+| `CREDITS.md` | Kredit AI & komponen pihak ketiga |
+| `LICENSE.md` | Status lesen projek |
 
 ---
 
@@ -65,6 +67,8 @@ Ujian: `node --test tests/*.test.mjs` (145 ujian) · Binaan ZIP: `python tools/p
 **TaipJe** is a Chrome Extension (Manifest V3) that stores and reuses your own prompts via `/` shortcuts, with **SafePrompt** — on-device scanning of pasted text for sensitive Malaysian personal data before it reaches AI chat sites. Built primarily for Malaysian teachers and institutional staff.
 
 **The problem it solves:** people retype the same prompts daily, and pasting real records (student lists, patient data, official reports) into AI sites leaks names, IC numbers, phones, addresses, health records and more. TaipJe gives you a personal prompt library (type `/` in the chat box, pick a prompt, fill its fields) and SafePrompt intercepts every paste, scans it locally, and shows an original-vs-masked comparison — the user always decides what gets sent.
+
+**Credits:** built with ILMUcode as the primary development agent during Build Week; earlier 0.1.x drafts by CikguIK with ChatGPT; NER model and third-party components are attributed in `CREDITS.md`.
 
 Privacy posture: everything runs locally (storage, offscreen NER model, rules). No network calls, no accounts, no telemetry. Only `storage` and `offscreen` permissions; content scripts run on 10 named AI sites.
 
