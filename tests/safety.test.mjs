@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import '../extension/safeprompt.js';
 const {scan,mask}=globalThis.TaipJeSafety;
-test('explicit field does not mask part of another word',()=>{const text='Ali dan Alif';assert.equal(mask(text,scan(text,[{name:'nama_murid',value:'Ali'}]).findings),'[MURID_1] dan Alif');});
+test('explicit field does not mask part of another word',()=>{const text='Ali dan Alif';assert.equal(mask(text,scan(text,[{name:'nama_murid',value:'Ali'}]).findings),'[NAMA_1] dan Alif');});
 test('mask identity, phone and email without altering unrelated text',()=>{const t='IC 150211-08-2345, telefon 012-3456789, emel demo@example.test';const r=scan(t);assert.deepEqual(r.findings.map(x=>x.type),['id','phone','email']);assert.equal(mask(t,r.findings),'IC [NO_KP_1], telefon [TELEFON_1], emel [EMEL_1]');});
-test('explicit fields keep aliases consistent and template text intact',()=>{const t='Nur Aina jumpa Nur Aina dan Nur Aini';const r=scan(t,[{name:'nama_murid',value:'Nur Aina'},{name:'nama_murid',value:'Nur Aini'}]);assert.equal(mask(t,r.findings),'[MURID_1] jumpa [MURID_1] dan [MURID_2]');});
+test('explicit fields keep aliases consistent and template text intact',()=>{const t='Nur Aina jumpa Nur Aina dan Nur Aini';const r=scan(t,[{name:'nama_murid',value:'Nur Aina'},{name:'nama_murid',value:'Nur Aini'}]);assert.equal(mask(t,r.findings),'[NAMA_1] jumpa [NAMA_1] dan [NAMA_2]');});
 test('context warning differs from general disease discussion',()=>{assert.equal(scan('Poster kesedaran asma').warnings.length,0);assert.equal(scan('Nama murid: Nur Aina\nMenghidap asma').warnings.length,1);});
 test('placeholder warning and input preservation',()=>{const t='Surat untuk {{program}}';assert.match(scan(t).warnings[0],/program/);assert.equal(t,'Surat untuk {{program}}');});
 test('overlap prefers explicit IC over telephone substring',()=>{assert.equal(scan('MyKid 160512081234').findings.length,1);});

@@ -67,7 +67,7 @@ test('header words outside a complete table header are not globally blacklisted'
 test('patronymic markers detect student names in any prose, including WhatsApp style',()=>{
  for(const text of ['Pelajar Viknesh a/l Dev memasuki kelas 2 Jujur dan mempunyai asma.','Amani binti Jamal memperoleh TP2 Bahasa Melayu.','Murid Irfan bin Sani menerima amaran kerana pergaduhan.','cikgu, nina bt salim x hadir 3 hari, penjaga salim bin yusof dah maklum.']){
  const r=scan(text);assert.ok(r.findings.filter(f=>f.type==='person').length>=1,text);
- assert.match(mask(text,r.findings),/\[MURID_\d+\]/);
+ assert.match(mask(text,r.findings),/\[(?:MURID|NAMA)_\d+\]/);
  }
 });
 test('historical and classroom names without patronymic markers stay untouched',()=>{
@@ -127,7 +127,7 @@ test('the same person mentioned twice always shares one placeholder',()=>{
  const text='Ahmad Faiz bin Roslan hadir. Bapa Ahmad Faiz bin Roslan juga hadir.';
  const r=scan(text);
  assert.equal(r.findings.filter(f=>f.type==='person').length,2);
- assert.equal(mask(text,r.findings),'[MURID_1] hadir. Bapa [MURID_1] juga hadir.');
+ assert.equal(mask(text,r.findings),'[NAMA_1] hadir. Bapa [NAMA_1] juga hadir.');
 });
 test('patronymic capture never glues role words or crosses lines',()=>{
  for(const [text,expected] of [['guru kelas Aiman bin Haris mengajar','Aiman bin Haris'],['Cikgu Hana binti Rosman mengajar','Hana binti Rosman'],['penjaga salim bin yusof dah maklum','salim bin yusof'],['ibu Rosnah binti Omar di rumah','Rosnah binti Omar']]){
@@ -149,4 +149,14 @@ test('patient health statements raise a warning without masking',()=>{
  const r=scan('Pesakit disahkan denggi, platelet 45.');
  assert.equal(r.findings.length,0);
  assert.ok(r.warnings.length>=1);
+});
+test('masking labels adapt to context and rule specificity',()=>{
+ // Non-school text: neutral NAMA instead of MURID.
+ assert.equal(mask('Ahmad Faiz bin Roslan hadir.',scan('Ahmad Faiz bin Roslan hadir.').findings),'[NAMA_1] hadir.');
+ // School text keeps MURID.
+ const school='Pelajar Aiman bin Haris menghidap asma.';
+ assert.equal(mask(school,scan(school).findings),'[MURID_1] menghidap asma.');
+ // Institutional numbers keep their meaning after masking.
+ const report='Laporan polis: LP/2026/4455/K. NOKTA 8802. MRN 2233445556.';
+ assert.equal(mask(report,scan(report).findings),'Laporan polis: [NOMBOR_LAPORAN_1]/K. [NOKTA_1]. MRN [NO_REKOD_PERUBATAN_1].');
 });

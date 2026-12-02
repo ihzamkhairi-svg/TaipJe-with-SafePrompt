@@ -7,8 +7,8 @@
     if(typeof text!=='string')throw new TypeError('Teks diperlukan.');
     if(text.length>limits.characters)return {complete:false,findings:[],warnings:['Prompt melebihi had semakan 20,000 aksara. Tiada semakan penuh dibuat.']};
     const found=[];
-    const add=(start,end,type,source='pattern')=>{if(Number.isInteger(start)&&end>start&&end<=text.length)found.push({start,end,type,source});};
-    const match=(re,type,group=0)=>{for(const m of text.matchAll(re)){const offset=group?m[0].lastIndexOf(m[group]):0;add(m.index+offset,m.index+offset+m[group].length,type);}};
+    const add=(start,end,type,source='pattern',label)=>{if(Number.isInteger(start)&&end>start&&end<=text.length)found.push(label?{start,end,type,source,label}:{start,end,type,source});};
+    const match=(re,type,group=0,label)=>{for(const m of text.matchAll(re)){const offset=group?m[0].lastIndexOf(m[group]):0;add(m.index+offset,m.index+offset+m[group].length,type,'pattern',label);}};
     match(/(?<![\p{L}\p{N}])\d{6}[- ]\d{2}[- ]\d{4}(?![\p{L}\p{N}])/gu,'id');
     match(/\b(?:mykad|mykid|ic|no\.?\s*kp|kad pengenalan)\s*[:#-]?\s*(\d{12})\b/giu,'id',1);
     match(/(?<!\d)(?:\+?60[- ]?|0)1\d[- ]?\d{3,4}[- ]?\d{4}(?!\d)/g,'phone');
@@ -89,9 +89,11 @@
     const record=(label,type)=>match(new RegExp('\\b(?:'+label+')\\s*[:=]\\s*([^\\n;|\\t]+)','giu'),type,1);
     match(/\b(?:otp|tac|pin|refresh[_ -]?token|bearer)\s*[:=]\s*([^\s;,]+)/gi,'secret',1);
     match(/\b(?:pasport|passport|no\.?\s*sijil\s*kelahiran|no\.?\s*(?:murid|pelajar)|id\s*(?:murid|pelajar))\s*[:#=]?\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})\b/gi,'identifier',1);
-    match(/\b(?:MRN|no\.?\s*\?rekod\s*perubatan)\s*[:#]?\s*(\d{7,12})\b/gi,'identifier',1);
+    match(/\b(?:MRN|no\.?\s*\?rekod\s*perubatan)\s*[:#]?\s*(\d{7,12})\b/gi,'identifier',1,'NO_REKOD_PERUBATAN');
     // Rujukan rasmi kes/laporan: LP, SR, NOKTA, RUKO digunakan polis, tentera dan jabatan.
-    match(/\b(?:LP|SR|NOKTA|RUKO)[.\/-]?\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier');
+    match(/\bNOKTA\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'NOKTA');
+    match(/\bRUKO\s?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'RUKO');
+    match(/\b(?:LP|SR)[.\/-]?\d{2,6}(?:[-/][A-Z0-9]{1,8})?\b/g,'identifier',0,'NOMBOR_LAPORAN');
     match(/\bsijil\s+kelahiran[^\n.]{0,20}?(?:bernombor|no\.?|:)?\s*((?=\d)\d{10,16})\b/gi,'identifier',1);
     record('(?:no(?:mbor)?\\.?\\s*)?akaun\\s*bank|no(?:mbor)?\\.?\\s*kad\\s*kredit|pendapatan(?:\\s+(?:keluarga|ibu bapa|bulanan))?|gaji(?:\\s+bulanan)?','financial');
     // Money in prose: a long account number near a finance word, or an explicit income
@@ -129,11 +131,14 @@
     return {complete:true,findings:selected,warnings};
   }
   function mask(text,findings){
+    // School context keeps the MURID label; other text uses the neutral NAMA.
+    const school=/\b(?:murid|pelajar|guru|kelas|sekolah|tadika|asrama|kokurikulum|PBD|student)\b/i.test(text);
     const alias=new Map(),counts={};let last=0,output='';
     for(const f of [...findings].sort((a,b)=>a.start-b.start)){
-      if(!labels[f.type]||!Number.isInteger(f.start)||!Number.isInteger(f.end)||f.start<last||f.end<=f.start||f.end>text.length)throw new Error('Rentang penyamaran tidak sah.');
-      const key=f.type+'\0'+text.slice(f.start,f.end);
-      if(!alias.has(key)){counts[f.type]=(counts[f.type]||0)+1;alias.set(key,'['+labels[f.type]+'_'+counts[f.type]+']');}
+      if(!(f.label||labels[f.type])||!Number.isInteger(f.start)||!Number.isInteger(f.end)||f.start<last||f.end<=f.start||f.end>text.length)throw new Error('Rentang penyamaran tidak sah.');
+      const kind=f.label||f.type;
+      const key=kind+'\0'+text.slice(f.start,f.end);
+      if(!alias.has(key)){counts[kind]=(counts[kind]||0)+1;const name=f.label||(f.type==='person'?(school?'MURID':'NAMA'):labels[f.type]);alias.set(key,'['+name+'_'+counts[kind]+']');}
       output+=text.slice(last,f.start)+alias.get(key);last=f.end;
     }
     return output+text.slice(last);
