@@ -5,6 +5,30 @@ import {initBackup} from './backup.mjs';
 import {validatePrompt,parseImport,importPlan,exportLibrary,MAX_RECORDS,MAX_IMPORT_BYTES,categoryNames,categoryOf} from './domain.mjs';
 let state=null, editing=null, dirty=false, trash=false, pendingImport='', busy=false, category='', page=1;
 const backup=initBackup(document,chrome,request);
+// Maklumat saya: local-only key-value pairs used to prefill prompt forms.
+let myInfo={};
+async function loadMyInfo(){try{const r=await request({type:'my-info'});if(r?.values)myInfo=r.values;renderMyInfo();}catch{}}
+function renderMyInfo(){
+  const box=$('my-info-fields');if(!box)return;
+  box.replaceChildren();
+  for(const [k,v] of Object.entries(myInfo)){
+    const row=document.createElement('div');row.className='my-info-row';
+    const label=document.createElement('span');label.textContent=k+' = '+v;
+    const del=document.createElement('button');del.type='button';del.textContent='Buang';
+    del.onclick=async()=>{const {[k]:removed,...rest}=myInfo;myInfo=rest;try{await request({type:'my-info',action:'set',values:myInfo});renderMyInfo();status('Maklumat '+k+' dibuang.');}catch(error){status(error.message,true);}};
+    row.append(label,del);box.append(row);
+  }
+  if(!Object.keys(myInfo).length){const p=document.createElement('p');p.className='hint';p.textContent='Belum ada maklumat. Tambah medan yang kerap ditulis semula.';box.append(p);}
+}
+$('my-info-add').onclick=async()=>{
+  const k=$('my-info-key').value.trim().toLowerCase().replaceAll(' ','_');
+  const v=$('my-info-value').value.trim();
+  if(!k||!v){status('Isi nama medan dan nilai dahulu.',true);return;}
+  if(k.includes('{')){status('Nama medan tanpa { } — contoh: nama_sekolah.',true);return;}
+  myInfo={...myInfo,[k]:v};
+  try{await request({type:'my-info',action:'set',values:myInfo});$('my-info-key').value='';$('my-info-value').value='';renderMyInfo();status('Maklumat '+k+' disimpan. Medan {{{'+k+'}}} akan terisi automatik dalam borang.');}catch(error){status(error.message,true);}
+};
+loadMyInfo();
 const PAGE_SIZE=6;
 function showEditor(){ $('editor-panel').hidden=false;document.querySelector('.workspace').classList.add('is-editing'); }
 function closeEditor(){ $('editor-panel').hidden=true;document.querySelector('.workspace').classList.remove('is-editing'); }
@@ -13,13 +37,13 @@ wireUse();
 function draftGuard(){return !dirty || confirm('Draf belum disimpan. Teruskan dan lepaskan perubahan draf ini?');}
 function markClean(){dirty=false;$('draft-status').textContent=editing?'Perubahan disimpan pada peranti ini.':'Draf belum disimpan.';}
 function clearFieldErrors(){document.querySelectorAll('.field-error').forEach(node=>node.remove());for(const id of ['title','shortcut','body','category']){$(id).removeAttribute('aria-invalid');$(id).removeAttribute('aria-describedby');}}
-function newDraft(){clearFieldErrors();editing=null;$('editor-form').reset();$('editor-title').textContent='Prompt baharu';$('category').value=category || 'Umum';$('trash-current').hidden=true;markClean();}
-function setBusy(value){busy=value;for(const id of ['education-pack','university-pack','new','save','reload','import','export','confirm-import','cancel-import','cancel-edit','backup-choose','backup-now','backup-forget'])$(id).disabled=value;for(const field of $('editor-form').querySelectorAll('input,textarea,button'))field.disabled=value;if(state)refreshCategoryButtons();}
+function newDraft(){clearFieldErrors();editing=null;$('editor-form').reset();$('editor-title').textContent='Prompt baharu';$('category').value=category || 'Umum';$('trash-current').hidden=true;$('variant-current').hidden=true;markClean();}
+function setBusy(value){busy=value;for(const id of ['education-pack','university-pack','new','save','reload','import','export','confirm-import','cancel-import','cancel-edit','variant-current','backup-choose','backup-now','backup-forget'])$(id).disabled=value;for(const field of $('editor-form').querySelectorAll('input,textarea,button'))field.disabled=value;if(state)refreshCategoryButtons();}
 function editPrompt(prompt){
   if(busy||!draftGuard())return;
   clearFieldErrors();editing={id:prompt.id,version:prompt.version};
   $('title').value=prompt.title;$('shortcut').value=prompt.shortcut;$('body').value=prompt.body;$('category').value=categoryOf(prompt);
-  $('editor-title').textContent='Edit prompt';$('trash-current').hidden=false;markClean();showEditor();render();$('title').focus();
+  $('editor-title').textContent='Edit prompt';$('trash-current').hidden=false;$('variant-current').hidden=false;$('variant-current').hidden=false;markClean();showEditor();render();$('title').focus();
 }
 function render() {
   $('list').replaceChildren();if(!state)return;
@@ -41,7 +65,7 @@ function render() {
     const article=document.createElement('article');article.className='prompt-row'+(editing?.id===prompt.id?' selected':'');
     const info=document.createElement('div');info.className='prompt-info';
     const title=document.createElement('h2');title.textContent=prompt.title;
-    const meta=document.createElement('div');meta.className='prompt-meta';const code=document.createElement('code');code.textContent=prompt.shortcut;const tag=document.createElement('span');tag.textContent=categoryOf(prompt);meta.append(code,tag);
+    const meta=document.createElement('div');meta.className='prompt-meta';const code=document.createElement('code');code.textContent=prompt.shortcut;const tag=document.createElement('span');tag.textContent=categoryOf(prompt);const use=document.createElement('span');use.className='use-count';use.textContent=(prompt.uses?prompt.uses+'× guna':(prompt.lastUsed?'pernah guna':'belum guna'));meta.append(code,tag,use);
     const summary=document.createElement('p');summary.className='excerpt';summary.textContent=prompt.body.replace(/\s+/g,' ').slice(0,120);info.append(title,meta,summary);
     const actions=document.createElement('div');actions.className='row-actions';
     if(!trash){actions.append(button('Guna',()=>{if(!busy)preparePrompt(prompt);},'primary'),button('Edit',()=>editPrompt(prompt)));}
@@ -78,6 +102,18 @@ $('cancel-edit').onclick=()=>{if(draftGuard()){newDraft();closeEditor();render()
 $('preview').onclick=()=>{try{preparePrompt(validatePrompt(rawDraft()));}catch(error){status(error.message,true);}};
 $('search').oninput=()=>{page=1;render();};
 $('previous').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
+$('variant-current').onclick=()=>{if(!draftGuard())return;
+  editing=null;
+  const base=($('shortcut').value.replace(/^\\/,'')||'varian');
+  let candidate=base;let suffix=2;
+  while(state?.prompts.some(p=>p.shortcut==='/'+candidate))candidate=base+'-'+(++suffix);
+  $('shortcut').value='/'+candidate;
+  $('title').value=($('title').value||'Prompt')+' (varian)';
+  $('editor-title').textContent='Prompt baharu';
+  $('trash-current').hidden=true;$('variant-current').hidden=true;
+  dirty=true;$('draft-status').textContent='Varian belum disimpan.';
+  status('Draf varian sedia. Semak, ubah suai dan simpan sebagai prompt baharu.');
+};
 $('trash-current').onclick=()=>{const prompt=state?.prompts.find(p=>p.id===editing?.id);if(prompt)mutateRecord('trash',prompt);};
 function switchView(deleted){trash=deleted;page=1;category='';$('active-view').setAttribute('aria-pressed',String(!trash));$('trash-view').setAttribute('aria-pressed',String(trash));render();}
 $('active-view').onclick=()=>switchView(false);$('trash-view').onclick=()=>switchView(true);

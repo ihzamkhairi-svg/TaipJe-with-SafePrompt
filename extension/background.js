@@ -17,6 +17,38 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     if(!trusted&&!contentSender(sender)){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
     aiRequest(message,sender).then(respond,()=>respond({ok:false,error:'AI lokal tidak tersedia. Cuba lagi atau gunakan semakan asas.'}));return true;
   }
+  if(message?.type==='my-info'){
+    if(!(trusted||contentSender(sender))){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
+    const KEY='taipjeMyInfo';
+    if(message.action==='set'&&message.values&&typeof message.values==='object'&&!Array.isArray(message.values)){
+      const clean={};
+      for(const [k,v] of Object.entries(message.values).slice(0,30))if(typeof k==='string'&&k.trim()&&k.length<=60&&typeof v==='string'&&v.length<=300)clean[k.trim()]=v;
+      (async()=>{
+        await chrome.storage.local.set({[KEY]:clean});
+        respond({ok:true,values:clean});
+      })().catch(()=>respond({ok:false,error:'Maklumat saya tidak dapat disimpan.'}));
+      return true;
+    }
+    (async()=>{const stored=(await chrome.storage.local.get(KEY))[KEY] ?? {};respond({ok:true,values:stored});})().catch(()=>respond({ok:false,error:'Maklumat saya tidak dapat dibaca.'}));
+    return true;
+  }
+  if(message?.type==='last-values'){
+    if(!(trusted||contentSender(sender))){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
+    const KEY='taipjeLastValues';
+    if(message.action==='set'&&message.values&&typeof message.values==='object'&&!Array.isArray(message.values)){
+      const clean={};
+      for(const [k,v] of Object.entries(message.values).slice(0,40))if(typeof k==='string'&&k.length<=60&&typeof v==='string'&&v.length<=300)clean[k]=v;
+      (async()=>{
+        const stored=(await chrome.storage.local.get(KEY))[KEY] ?? {};
+        const merged={...stored,...clean};
+        await chrome.storage.local.set({[KEY]:Object.fromEntries(Object.entries(merged).slice(-80))});
+        respond({ok:true});
+      })().catch(()=>respond({ok:false,error:'Nilai terakhir tidak dapat disimpan.'}));
+      return true;
+    }
+    (async()=>{const stored=(await chrome.storage.local.get(KEY))[KEY] ?? {};respond({ok:true,values:stored});})().catch(()=>respond({ok:false,error:'Nilai terakhir tidak dapat dibaca.'}));
+    return true;
+  }
   if(message?.type==='open-manager'){
     if(!(trusted||contentSender(sender))){respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
     const hash=typeof message.prompt==='string'&&message.prompt.length<100?'#prompt='+encodeURIComponent(message.prompt):'';
@@ -48,7 +80,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
     await chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
     if(message?.type==='active') {const state=await repository.read();return {prompts:state.prompts.filter(p=>!p.deleted).map(({id,title,shortcut,body,category})=>({id,title,shortcut,body,category:category || 'Umum'}))};}
     if(message?.type==='read') return {state:await repository.read()};
-    if(['save','trash','restore','purge','import','delete-category'].includes(message?.type)) return repository.mutate(message);
+    if(['save','trash','restore','purge','import','delete-category','mark-used'].includes(message?.type)) return repository.mutate(message);
     throw new UserError('Tindakan tidak dikenali.');
   })().then(data=>respond({ok:true,...data}),error=>respond({ok:false,error:error instanceof UserError ? error.message : 'Simpanan tidak dapat dicapai. Draf anda belum disimpan. Cuba lagi atau eksport koleksi jika masih boleh dibaca.'}));
   return true;

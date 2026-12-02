@@ -41,6 +41,9 @@ dialog::backdrop{background:#102f2b80;overflow:hidden;overscroll-behavior:contai
 .field-pair>div{min-width:0}
 #trash-current{color:#83260f;border-color:#c3aaa2;margin-top:16px}
 .library-page summary:focus-visible{outline:3px solid #bc4928;outline-offset:3px}
+.use-count{font-size:11px;color:#52655e;white-space:nowrap}
+.my-info-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:13px;overflow-wrap:anywhere}
+.my-info-row button{min-height:30px;font-size:12px;padding:3px 8px}
 .library-page input,.library-page textarea{caret-color:#173c35}
 .library-page *{scrollbar-color:#9db39c #f6f5ef;scrollbar-width:thin}
 .library-page a{text-underline-offset:3px}

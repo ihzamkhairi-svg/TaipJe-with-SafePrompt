@@ -40,6 +40,8 @@ export function validateState(state) {
     const clean = validatePrompt(prompt);
     if (clean.shortcut !== prompt.shortcut || typeof prompt.id !== 'string' || !prompt.id || ids.has(prompt.id) || !Number.isSafeInteger(prompt.version) || prompt.version < 1 || typeof prompt.deleted !== 'boolean') fail('Struktur simpanan tidak sah. Data asal tidak ditimpa.');
     if (!Number.isFinite(prompt.createdAt) || !Number.isFinite(prompt.updatedAt)) fail('Tarikh rekod tidak sah. Data asal tidak ditimpa.');
+  if (prompt.uses !== undefined && (!Number.isSafeInteger(prompt.uses) || prompt.uses < 0)) fail('Bilangan penggunaan tidak sah. Data asal tidak ditimpa.');
+  if (prompt.lastUsed !== undefined && !Number.isFinite(prompt.lastUsed)) fail('Tarikh penggunaan tidak sah. Data asal tidak ditimpa.');
     if (shortcuts.has(prompt.shortcut)) fail('Simpanan mengandungi pintasan berulang. Data asal tidak ditimpa.');
     ids.add(prompt.id); shortcuts.add(prompt.shortcut);
   }
@@ -71,7 +73,7 @@ export function parseImport(text) {
     return {...clean,deleted:p.deleted === true};
   });
 }
-export function exportLibrary(state) {validateState(state);return {app:'TaipJe',schemaVersion:1,categories:categoryNames(state),exportedAt:new Date().toISOString(),prompts:state.prompts.map(({title,shortcut,body,deleted,category})=>({title,shortcut,body,deleted,category:category || 'Umum'}))};}
+export function exportLibrary(state) {validateState(state);return {app:'TaipJe',schemaVersion:1,categories:categoryNames(state),exportedAt:new Date().toISOString(),prompts:state.prompts.map(({title,shortcut,body,deleted,category,uses,lastUsed})=>({title,shortcut,body,deleted,category:category || 'Umum',...(uses?{uses}:{}),...(lastUsed?{lastUsed}:{})}))};}
 export function importPlan(state, imported) {
   const existing=new Set(state.prompts.map(p=>p.shortcut));
   const add=imported.filter(p=>!existing.has(p.shortcut));
@@ -91,6 +93,10 @@ export function reduce(state, action, id=()=>crypto.randomUUID(), now=Date.now()
     if(next.prompts.some(p=>p.shortcut===clean.shortcut && p.id!==record?.id)) fail('Pintasan ini sudah digunakan, termasuk dalam tong sampah. Pilih pintasan lain atau pulihkan rekod tersebut.');
     if(record) Object.assign(record,clean,{version:record.version+1,updatedAt:now});
     else {if(next.prompts.length>=MAX_RECORDS) fail('Had 300 rekod dicapai. Eksport sandaran, kemudian padam rekod yang tidak diperlukan secara kekal dalam Tong sampah.'); next.prompts.push({...clean,id:id(),version:1,createdAt:now,updatedAt:now,deleted:false});}
+  } else if (action.type==='mark-used') {
+    const record=next.prompts.find(p=>p.id===action.id);
+    if(!record) fail('Rekod telah diubah. Muat semula koleksi sebelum mencuba lagi.');
+    record.uses=(record.uses||0)+1;record.lastUsed=now;record.updatedAt=now;record.version++;
   } else if (action.type==='trash' || action.type==='restore') {
     const record=next.prompts.find(p=>p.id===action.id);
     if(!record || record.version!==action.version) fail('Rekod telah berubah. Muat semula koleksi sebelum mencuba lagi.');

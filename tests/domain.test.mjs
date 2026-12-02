@@ -74,3 +74,23 @@ test('purge frees capacity at 300 records and releases shortcut',()=>{
  const restored=reduce(state,{type:'save',prompt:{title:'New',shortcut:original.shortcut,body:'New'}},id).state;
  assert.equal(restored.prompts.length,300);
 });
+test('mark-used increments usage and stamps lastUsed without clobbering others',()=>{
+ const state=initialState();
+ const target=state.prompts[0];
+ const next=reduce(state,{type:'mark-used',id:target.id});
+ const updated=next.state.prompts.find(p=>p.id===target.id);
+ assert.equal(updated.uses,(target.uses||0)+1);
+ assert.ok(Number.isFinite(updated.lastUsed));
+ assert.equal(next.state.prompts.length,state.prompts.length);
+ // legacy records without the fields remain valid
+ const legacy=structuredClone(state);legacy.prompts.forEach(p=>{delete p.uses;delete p.lastUsed;});
+ exportLibrary(legacy);
+});
+test('export keeps usage fields; import tolerates their absence',()=>{
+ const state=initialState();
+ const after=reduce(state,{type:'mark-used',id:state.prompts[0].id}).state;
+ const exported=exportLibrary(after);
+ assert.ok(exported.prompts[0].uses>=1);
+ const imported=parseImport(JSON.stringify({...exported,prompts:exported.prompts.map(({uses,lastUsed,...rest})=>rest)}));
+ assert.equal(imported.length,exported.prompts.length);
+});
