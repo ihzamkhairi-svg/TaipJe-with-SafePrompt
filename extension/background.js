@@ -40,7 +40,7 @@ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(!trusted && !(contentSender(sender)&&message?.type==='active')) {respond({ok:false,error:'Akses tidak dibenarkan.'});return false;}
   (async()=>{
     await chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
-    if(message?.type==='active') {const state=await repository.read();return {prompts:state.prompts.filter(p=>!p.deleted).map(({id,title,shortcut,body})=>({id,title,shortcut,body}))};}
+    if(message?.type==='active') {const state=await repository.read();return {prompts:state.prompts.filter(p=>!p.deleted).map(({id,title,shortcut,body,category})=>({id,title,shortcut,body,category:category || 'Umum'}))};}
     if(message?.type==='read') return {state:await repository.read()};
     if(['save','trash','restore','purge','import','delete-category'].includes(message?.type)) return repository.mutate(message);
     throw new UserError('Tindakan tidak dikenali.');

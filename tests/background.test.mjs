@@ -9,7 +9,7 @@ test('only extension manager can mutate; matched main-frame AI pages may read ac
   assert.equal((await send({type:'read'},manager)).ok,true);
   assert.equal(access,'TRUSTED_CONTEXTS');
   const content={id:'test-extension',frameId:0,url:'https://chatgpt.com/'};
-  const active=await send({type:'active'},content);assert.equal(active.ok,true);assert.equal(active.prompts.length,18);assert.equal(active.state,undefined);
+  const active=await send({type:'active'},content);assert.equal(active.ok,true);assert.equal(active.prompts.length,18);assert.equal(active.state,undefined);assert.ok(active.prompts.every(p=>typeof p.category==='string'&&p.category));
   assert.equal((await send({type:'review',action:'stop'},content)).ok,false);
   assert.equal((await send({type:'review',action:'used'},content)).ok,true);
   assert.equal((await send({type:'review',action:'status'},manager)).ok,true);

@@ -80,7 +80,12 @@ $('previous').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;rende
 $('trash-current').onclick=()=>{const prompt=state?.prompts.find(p=>p.id===editing?.id);if(prompt)mutateRecord('trash',prompt);};
 function switchView(deleted){trash=deleted;page=1;category='';$('active-view').setAttribute('aria-pressed',String(!trash));$('trash-view').setAttribute('aria-pressed',String(trash));render();}
 $('active-view').onclick=()=>switchView(false);$('trash-view').onclick=()=>switchView(true);
-$('reload').onclick=()=>{if(draftGuard()){newDraft();closeEditor();load();}};
+$('reload').onclick=()=>{if(draftGuard()){newDraft();closeEditor();load().then(()=>{
+  // Deep link from the in-page prompt panel: open the editor on one prompt.
+  const id=new URLSearchParams(location.hash.slice(1)).get('prompt');
+  const target=id&&state?.prompts.find(p=>p.id===id&&!p.deleted);
+  if(target){category=categoryOf(target);page=1;editPrompt(target);}
+});}};
 $('export').onclick=async()=>{if(busy)return;setBusy(true);try{state=(await request({type:'read'})).state;const blob=new Blob([JSON.stringify(exportLibrary(state),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='taipje-sandaran-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status('Muat turun sandaran dimulakan. Fail termasuk prompt aktif dan tong sampah.');render();}catch(error){status(error.message,true);}finally{setBusy(false);}};
 $('import').onclick=()=>$('import-file').click();
 $('import-file').onchange=async()=>{const file=$('import-file').files[0];$('import-file').value='';if(!file||busy)return;setBusy(true);try{if(file.size>MAX_IMPORT_BYTES)throw new Error('Fail melebihi had 8 MB. Pilih sandaran yang lebih kecil.');const text=await file.text();const imported=parseImport(text);state=(await request({type:'read'})).state;const plan=importPlan(state,imported);pendingImport=text;$('import-error').textContent='';$('import-summary').textContent=`${plan.add.length} prompt akan ditambah (${plan.add.filter(p=>p.deleted).length} dalam tong sampah). ${plan.skipped} pintasan berulang akan dilangkau.`;$('import-dialog').showModal();}catch(error){status(error.message,true);}finally{setBusy(false);}};
