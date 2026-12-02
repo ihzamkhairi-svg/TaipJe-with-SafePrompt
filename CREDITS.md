@@ -11,14 +11,17 @@ ILMUcode; sejarah komit repo ini merekodkannya.
 | Peranan | Alat |
 |---|---|
 | Ejen pembangunan utama (kod, ujian, debug) | **ILMUcode** |
-| Perbincangan awal, draf awal 0.1.x, model ONNX & penyelidikan awal (sebelum Build Week, oleh CikguIK) | ChatGPT (OpenAI) |
+| Ujian & automasi Chrome sebenar — pemasangan extension, UAT tangan, dan pengesanan browser yang ILMUcode tidak dapat laksanakan sendiri | ChatGPT / Codex (OpenAI) |
+| Draf awal 0.1.x, model ONNX & penyelidikan awal (sebelum Build Week, oleh CikguIK) | ChatGPT (OpenAI) |
 | Model NER untuk bantuan pengesanan nama | `0xcynyx/ner-pii-indonesian-mini` (MIT), berasaskan `indobenchmark/indobert-lite-base-p1` (MIT) — notis penuh dalam `extension/licenses/` |
 
-Kod sumber 0.1.30 baseline diwarisi daripada kerja pra-Build-Week CikguID
+Kod sumber 0.1.30 baseline diwarisi daripada kerja pra-Build-Week CikguIK
 bersama ChatGPT dan diserahkan melalui pakej handoff; bahagian substantif
 (0.2.0 hingga 0.6.0 — sandaran automatik, rules konteks Malaysia, perluasan
 laman, pembetulan UAT) dibina sepenuhnya dalam tempoh Build Week dengan
-ILMUcode. Sejarah komit mencerminkan pembahagian ini.
+ILMUcode, sementara ChatGPT/Codex menyokong ujian Chrome sebenar (pemasangan
+Load unpacked, UAT, automasi browser) yang memerlukan capaian browser langsung.
+Sejarah komit mencerminkan pembahagian ini.
 
 ## Komponen pihak ketiga dalam pakej extension
 
