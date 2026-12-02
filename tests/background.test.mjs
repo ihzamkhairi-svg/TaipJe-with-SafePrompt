@@ -48,8 +48,9 @@ test('ILMU chat can read active prompts and settings but cannot mutate the colle
  const before=structuredClone(stored);
  for(const type of ['read','save','trash','purge','import','delete-category'])assert.equal((await send({type},content)).ok,false);
  assert.deepEqual(stored,before);
- for(const sender of [{...content,url:'https://chat.ilmu.ai/settings/usage'},{...content,url:'https://chat.ilmu.ai/chatting/new'},{...content,url:'https://chat.ilmu.ai.evil.example/chat/new'},{...content,url:'http://chat.ilmu.ai/chat/new'},{...content,frameId:1},{...content,id:'other'}]){
+ for(const sender of [{...content,url:'https://chat.ilmu.ai.evil.example/chat/new'},{...content,url:'http://chat.ilmu.ai/chat/new'},{...content,frameId:1},{...content,id:'other'}]){
   for(const type of ['active','safe-setting','safety-scan'])assert.equal((await send({type,action:'get',text:'DEMO'},sender)).ok,false);
  }
  assert.equal((await send({type:'active'},{...content,url:'https://chat.ilmu.ai/chat/demo-conversation'})).ok,true);
+ assert.equal((await send({type:'active'},{...content,url:'https://chat.ilmu.ai/education'})).ok,true);
 });

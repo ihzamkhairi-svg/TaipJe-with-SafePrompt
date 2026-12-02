@@ -58,7 +58,7 @@ Semak semula aset terdahulu dalam dashboard; tangkapan 0.1.30 perlu menunjukkan 
 | chatgpt.com (content_scripts) | content script matches | Mengesan taipan `/pintasan` dan semakan paste pada ruang mesej ChatGPT supaya prompt boleh dipilih dan dimasukkan sebagai draf. |
 | gemini.google.com (content_scripts) | content script matches | Sama seperti atas, untuk ruang mesej Gemini. |
 | claude.ai (content_scripts) | content script matches | Sama seperti atas, untuk ruang mesej Claude. |
-| chat.ilmu.ai/chat (content_scripts) | content script matches | Sama seperti atas, untuk ruang mesej ILMUchat. |
+| chat.ilmu.ai (content_scripts) | content script matches | Sama seperti atas, untuk seluruh laman ILMUchat termasuk ruang mesej /chat dan /education. |
 
 Tiada `host_permissions`, tiada `<all_urls>`. CSP disekat kepada `self`; tiada capaian rangkaian keluar dalam kod extension.
 

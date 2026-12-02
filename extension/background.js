@@ -8,7 +8,7 @@ function managerSender(sender) {
   return sender.id===chrome.runtime.id && [chrome.runtime.getURL('manager.html'),chrome.runtime.getURL('popup.html')].includes((sender.url||'').split('?')[0].split('#')[0]);
 }
 function contentSender(sender) {
-  try {const url=new URL(sender.url);return sender.id===chrome.runtime.id && sender.frameId===0 && url.protocol==='https:' && hosts.has(url.hostname) && (url.hostname!=='chat.ilmu.ai'||url.pathname.startsWith('/chat/'));}catch{return false;}
+  try {const url=new URL(sender.url);return sender.id===chrome.runtime.id && sender.frameId===0 && url.protocol==='https:' && hosts.has(url.hostname) ;}catch{return false;}
 }
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
   if(message?.target==='taipje-ai'||message?.target==='taipje-ai-progress')return false;

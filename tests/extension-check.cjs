@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../extension');const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
-assert.equal(manifest.manifest_version,3);assert.deepEqual(manifest.permissions,['storage','offscreen']);assert.deepEqual(manifest.content_scripts[0].matches,['https://chatgpt.com/*','https://gemini.google.com/*','https://claude.ai/*','https://chat.ilmu.ai/chat/*']);assert(!manifest.externally_connectable);assert(!manifest.web_accessible_resources);assert(!manifest.host_permissions);
+assert.equal(manifest.manifest_version,3);assert.deepEqual(manifest.permissions,['storage','offscreen']);assert.deepEqual(manifest.content_scripts[0].matches,['https://chatgpt.com/*','https://gemini.google.com/*','https://claude.ai/*','https://chat.ilmu.ai/*']);assert(!manifest.externally_connectable);assert(!manifest.web_accessible_resources);assert(!manifest.host_permissions);
 const paths=[manifest.background.service_worker,manifest.action.default_popup,manifest.options_ui.page,...Object.values(manifest.icons),...manifest.content_scripts.flatMap(c=>c.js)];
 assert.equal(manifest.content_scripts[0].run_at,'document_start','Keyboard protection must register before host-page shortcuts');
 for(const file of paths)assert(fs.existsSync(path.join(root,file)),file+' missing');

@@ -39,7 +39,7 @@
         "https://chatgpt.com/*",
         "https://gemini.google.com/*",
         "https://claude.ai/*",
-        "https://chat.ilmu.ai/chat/*"
+        "https://chat.ilmu.ai/*"
       ],
       "js": [
         "safeprompt.js",
