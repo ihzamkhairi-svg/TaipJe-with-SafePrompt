@@ -1,4 +1,4 @@
-Build 0.2.0 — 2 Disember 2026 (ILMUcode workspace)
+Build 0.2.0 — 2 Disember 2026 (ILMUcode workspace, termasuk audit UI/UX fefc693)
 
 ℹ tests 124
 ℹ suites 0
@@ -6,11 +6,11 @@ Build 0.2.0 — 2 Disember 2026 (ILMUcode workspace)
 ℹ fail 0
 
 Manifest, permissions, packaged references and inline-script checks passed.
-Package bytes: 25299098
+Package bytes: 25299243
 
   "families": 66,
   "errors": [],
   "passed": true
 }
 
-{"version": "0.2.0", "files": 44, "sha256": "9142fd702b2a40f5d8b23df417a5362d44aa600969aea38130ca35bd6cdddc53", "zipBytes": 14377973}
+{"version": "0.2.0", "files": 44, "sha256": "d05715e0b81de676194f5a845d47a4446e24e326ddefa77fd716430024d1f655", "zipBytes": 14378031}
