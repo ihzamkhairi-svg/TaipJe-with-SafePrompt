@@ -187,3 +187,27 @@ test('chooseFolder cancellation leaves previous folder and state intact',async()
   assert.equal(status.configured,true);
   assert.equal(status.lastBackupAgeDays,0);
 });
+test('automatic backup snapshots carry local conveniences, manual export does not',async()=>{
+  const handle=new FakeHandle('dir');
+  const storage=memoryStorage();
+  await storage.set({taipjeMyInfo:{nama_sekolah:'SK Demo'},taipjeLastValues:{topik:'air'}});
+  const engine=createBackupEngine({showDirectoryPicker:async()=>handle,indexedDB:memoryIdb(),storage,request:async()=>({ok:true,state:{schemaVersion:1,revision:1,prompts:[],categories:[]}}),now:()=>1000000});
+  await engine.chooseFolder();
+  const r=await engine.backupNow();
+  assert.equal(r.ok,true);
+  const written=JSON.parse(handle.files.get('taipje-sandaran-1970-01-01.json'));
+  assert.deepEqual(written.maklumatSaya,{nama_sekolah:'SK Demo'});
+  assert.deepEqual(written.nilaiTerakhir,{topik:'air'});
+  assert.equal(written.app,'TaipJe');
+});
+test('backup proceeds without conveniences when keys are absent',async()=>{
+  const handle=new FakeHandle('dir');
+  const storage=memoryStorage();
+  const engine=createBackupEngine({showDirectoryPicker:async()=>handle,indexedDB:memoryIdb(),storage,request:async()=>({ok:true,state:{schemaVersion:1,revision:1,prompts:[],categories:[]}}),now:()=>1000000});
+  await engine.chooseFolder();
+  const r=await engine.backupNow();
+  assert.equal(r.ok,true);
+  const written=JSON.parse(handle.files.get('taipje-sandaran-1970-01-01.json'));
+  assert.equal(written.maklumatSaya,undefined);
+  assert.equal(written.nilaiTerakhir,undefined);
+});

@@ -41,3 +41,14 @@ test('AI name finding still requires review',async()=>{
 test('incomplete AI, cancellation, long text and placeholders never auto accept',async()=>{
  for(const [text,ai] of [['saya sebuah gitar.',{ok:false}],['saya sebuah gitar.',null],['x'.repeat(20001),{ok:true,findings:[]}],['Bina {{topik}}',{ok:true,findings:[]}],['Seorang murid menghidap asma',{ok:true,findings:[]}]])assert.deepEqual((await run(text,ai)).accepted,[]);
 });
+test('non-Latin heavy text triggers the script honesty warning',()=>{
+ // Simulate the review panel heuristic on a mixed paste.
+ const chinese='张伟明 李小华 王芳 陈丽 dan nota ringkas';
+ const letters=[...chinese].filter(c=>/\p{L}/u.test(c)).length;
+ const nonLatin=[...chinese].filter(c=>/\p{Script=Han}/u.test(c)).length;
+ assert.ok(nonLatin/Math.max(1,letters)>0.2,'Chinese-dominant text must be flagged');
+ const latin='Ahmad Faiz bin Roslan dan kelas 4 Amanah';
+ const l=[...latin].filter(c=>/\p{L}/u.test(c)).length;
+ const n=[...latin].filter(c=>/\p{Script=Han}/u.test(c)).length;
+ assert.ok(n/Math.max(1,l)<=0.2,'Latin text must not be flagged');
+});

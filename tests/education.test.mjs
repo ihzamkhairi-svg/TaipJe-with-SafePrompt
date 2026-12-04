@@ -38,3 +38,20 @@ test('university pack templates valid, fillable and privacy-conscious',async()=>
  const minit=imported.find(p=>p.shortcut==='/minit');
  assert.match(minit.body,/NAMA AHLI/);
 });
+test('office pack templates valid, fillable and privacy-conscious',async()=>{
+ const {officePack}=await import('../extension/office-pack.mjs');
+ const imported=parseImport(JSON.stringify(officePack));
+ assert.equal(imported.length,8);
+ for(const p of imported){
+  assert.match(p.body,/Konteks:|Peranan:|Tugasan:/,'structure '+p.shortcut);
+  assert.ok(p.body.includes('{{'),'fields '+p.shortcut);
+ }
+ const {initialState}=await import('../extension/domain.mjs');
+ const existing=new Set(initialState().prompts.map(p=>p.shortcut));
+ for(const p of imported)assert.ok(!existing.has(p.shortcut),'collision '+p.shortcut);
+ // Meeting minutes and memos must not embed real names.
+ const minit=imported.find(p=>p.shortcut==='/minitrasmi');
+ assert.match(minit.body,/NAMA AHLI/);
+ const arahan=imported.find(p=>p.shortcut==='/arahanstaf');
+ assert.match(arahan.body,/\[NAMA\]/);
+});

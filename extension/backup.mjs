@@ -60,7 +60,15 @@ export function createBackupEngine(deps) {
         const name=FILE_PREFIX+new Date(timestamp).toISOString().slice(0,10)+'.json';
         const file=await handle.getFileHandle(name,{create:true});
         const writable=await file.createWritable();
-        await writable.write(JSON.stringify(exportLibrary(state),null,2));
+        const snapshot=exportLibrary(state);
+        // Local conveniences ride along with automatic backups so a machine change
+        // restores them, but they stay out of manual exports that users may share.
+        try{
+          const extra=await deps.storage.get(['taipjeMyInfo','taipjeLastValues']);
+          if(extra.taipjeMyInfo&&Object.keys(extra.taipjeMyInfo).length)snapshot.maklumatSaya=extra.taipjeMyInfo;
+          if(extra.taipjeLastValues&&Object.keys(extra.taipjeLastValues).length)snapshot.nilaiTerakhir=extra.taipjeLastValues;
+        }catch{}
+        await writable.write(JSON.stringify(snapshot,null,2));
         await writable.close();
         // Keep only the RETENTION most recent snapshots. The just-written file
         // is always kept; older ones are ranked by the date in their filename.

@@ -5,6 +5,11 @@
   const missing=[...new Set(Array.from(text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g),m=>m[1].replaceAll('_',' ')))];
   if(missing.length){container.replaceChildren();const message=document.createElement('p');message.setAttribute('role','alert');message.textContent='Maklumat belum dilengkapkan: '+missing.join(', ')+'. Lengkapkan atau buang medan ini sebelum guna.';const edit=document.createElement('button');edit.type='button';edit.textContent='Lengkapkan maklumat';edit.onclick=back;container.append(message,edit);edit.focus();return;}
   const result=cached||globalThis.TaipJeSafety.scan(text,fields);
+  // Malaysia is multilingual: a mostly non-Latin paste (Mandarin/Tamil) is outside
+  // the rules' and the NER model's coverage. Say so instead of implying safety.
+  const letters=[...text].filter(c=>/\p{L}/u.test(c)).length;
+  const nonLatin=[...text].filter(c=>/\p{Script=Han}/u.test(c)||/\p{Script=Tamil}/u.test(c)||/\p{Script=Arabic}/u.test(c)||/\p{Script=Thai}/u.test(c)).length;
+  const nonLatinHeavy=letters>0&&nonLatin/Math.max(1,letters)>0.2;
   if(!cached&&result.complete){
    container.replaceChildren();const loading=document.createElement('p');loading.setAttribute('role','status');loading.textContent=text.length>2000?'Menyemak teks panjang pada peranti ini… Ini mungkin mengambil sehingga dua minit. Anda boleh kembali edit.':'Menyemak pada peranti ini…';
    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Kembali edit';cancel.onclick=()=>{globalThis.TaipJeCancelSafety?.();back();};container.append(loading,cancel);cancel.focus();
@@ -23,6 +28,7 @@
   summary.textContent=result.complete?'Kemungkinan maklumat sensitif: '+(Object.entries(counts).map(([k,v])=>`${v} ${names[k]}`).join(', ')||'semak kelengkapan prompt')+'.':'Semakan tidak lengkap.';container.append(summary);
   if(forceReview&&!result.findings.length&&result.complete&&result.aiComplete)summary.textContent='Tiada padanan dikesan. Semak sendiri sebelum memasukkan teks; pengesanan boleh terlepas.';
   for(const warning of result.warnings){const p=document.createElement('p');p.textContent=warning;container.append(p);}
+  if(nonLatinHeavy){const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='Perhatian: sebahagian besar teks ini dalam tulisan bukan rumi. Semakan SafePrompt dioptimumkan untuk rumi; kandungan bukan rumi belum disemak penuh.';container.append(p);}
   const note=document.createElement('p');note.textContent=result.aiComplete?'Semakan lokal: rules Malaysia + AI bantuan nama. Pengesanan boleh tersalah atau terlepas.':'Semakan asas sahaja; keputusan ini bukan pengesahan prompt selamat.';container.append(note);
   let output;
   if(result.findings.length){
