@@ -188,3 +188,118 @@ berisiko pecahkan aliran hijau — sebab ia ditunda hingga selepas Build Week.
 | D6 | Tahap Ringkas: format nama (initials?) dan nombor (sensor tengah?) — perlu contoh sebenar guru |
 | D7 | Tahap Nyata: perlu pengesahan kedua (klik "saya tahu item ini selamat") atau terus? |
 | D8 | Susunan baris: ikut kedudukan dalam teks, atau dikumpulkan ikut jenis? |
+
+---
+
+## Audit 0.7.0: Nilai Merentas Audiens Malaysia (2 Disember 2026)
+
+**Pengarang:** CikguIK (ihzamkhairi-svg)
+**Mod:** EGM Brainstorm (audit nilai merentas audiens, bukan pembaikan sakit yang diketahui)
+**Status:** Draf untuk perbincangan pemilik — ditulis dalam Bahasa Melayu Malaysia, bahasa mudah.
+
+---
+
+### Overview (Ringkasan)
+
+Audit ini menguji hipotesis: TaipJe 0.7.0 sudah selesa digunakan — apa lagi yang boleh buat seorang pengguna Malaysia (guru sekolah, pelajar universiti, kakitangan pejabat/kerajaan) memilih TaipJe berbanding menaip prompt secara manual? Tujuh lensa Goldfish (design critic, codebase details, zoom out, comprehension, implementation readiness, structural, inventive catalyst) menyiasat dalam mod BRAINSTORM. Semua tujuh lensa selesai; tiada lensa kosong.
+
+Keputusan ringkas: nilai terbesar TaipJe bukan pada "prompt library" semata-mata, tetapi pada gabungan tiga janji yang tiada pesaing tempatan beri serentak: (1) semua-lokal, tiada akaun, tiada telemetry — sesuai PC sekolah berkongsi dan diurus IT; (2) semakan PII sebelum tampal, dalam konteks Malaysia (MyKad, TIN LHDN, plat kenderaan, nombor matrik); (3) kos sifar. Peluang silang-audiens yang paling murah dan paling luas ialah kandungan (templat pejabat), penemuan (onboarding) dan kejujuran skop (bahasa). Titik buta terbesar ialah: skrip bukan-Latin (Mandarin/Tamil) tidak betul-betul disemak walaupun panel berkata semakan lengkap; dan "Maklumat saya" serta nilai terakhir tidak masuk sandaran/eksport.
+
+---
+
+### Analysis (Analisis)
+
+#### Apa yang sudah kuat (disahkan dalam kod)
+
+- `/` berfungsi pada 12 laman AI; menu disusun ikut kekerapan guna (`content.js` `update()`); borang medan `{{...}}` dengan pratonton langsung; prefill "Maklumat saya" + nilai terakhir.
+- SafePrompt: rules 7-sektor dalam `safeprompt.js` (MyKad bertanda/tanpa, TIN LHDN, nombor polis/tentera, no. sekolah, matrik, hakmilik tanah, plat kenderaan, akaun bank Luhn, NOKTA/RUKO/LP/SR, label borang rasmi), digabung model NER lokal melalui offscreen document. Penyamaran bermakna (`[MURID_1]` vs `[NAMA_1]` ikut konteks sekolah) dengan aliasing konsisten.
+- Sandaran automatik lokal (`backup.mjs`): pilih folder sekali, 5 salinan bertarikh, status kegagalan jujur, tiada permission manifest baharu.
+- Semua mesej ralat dalam BM yang manusiawi ("Draf anda masih di sini.") — jarang-jarang ada produk tempatan macam ini.
+- 148 ujian lulus; pengesahan pemasukan teks (insertion verification) dengan fallback salinan manual — tahan laman AI yang tukar DOM.
+
+#### Temuan silang-audiens (lensa design critic + zoom out)
+
+1. **Audiens pejabat/kerajaan kurang templat.** Pakej sekolah (18) dan universiti (14) ada; pakej pejabat tiada. `/surat` dan `/minit` menampung sedikit, tetapi pengguna kerajaan (minit mesyuarat jabatan, e-mel rasmi BM, laporan mingguan, jawapan aduan, ucapan majlis) tiada titik masuk. Ini jurang nilai yang paling murah ditutup — corak `university-pack.mjs` (fail data + butang Manager) boleh disalin terus.
+2. **Pengalaman pertama kali berbeza ikut audiens.** `initialState()` dalam `domain.mjs` memuatkan templat pendidikan sahaja; pelajar universiti dan kakitangan nampak RPH/kuiz pada `/` pertama mereka, kemudian perlu jumpa Manager untuk import pakej masing-masing. Guru dapati nilai serta-merta; dua audiens lain mesti mencari. Tiada satu skrin "siapa anda?" yang cadangkan pakej sesuai.
+3. **Tiada penjelasan gerak isyarat `/` pada pemasangan baru.** Pengguna pasang extension, tiada apa-apa memberitahu "taip / dalam ChatGPT". Lensa comprehension: ini punca paling besar bagi "dipasang tapi tidak diguna" — terutama guru 55 tahun yang bukan teknikal. Semua tiga audiens menghadapi masalah sama.
+4. **Kos pelan percuma = nilai kitar semula prompt.** Pelajar Malaysia atas tier percuma terhad kuota. Satu prompt baik yang boleh guna semula = kurang mesej dibazirkan pada cuba-cuba. Ini hujah jualan sedia ada yang belum ditulis di mana-mana dalam produk (zoom out).
+
+#### Titik buta daripada luar (lensa codebase details + comprehension + inventive)
+
+1. **Skrip bukan-Latin tidak betul-betul disemak.** Semua rules `safeprompt.js` berorientasi skrip Latin dan label BM/English; model NER dilatih data Indonesia. Pengguna Cina sekolah SJKC atau India yang menampal teks Mandarin/Tamil: `scan()` balik `complete:true` dengan sifar temuan — panel berkata "lengkap" walau apa-apa nama Cina/Tamil tidak dikenal pasti. Dalam negara tiga bahasa ini isyarat selamat palsu (false-safe signal), bukan hanya ketidakstepatan.
+2. **"Maklumat saya" dan nilai terakhir tidak masuk eksport/sandaran.** `exportLibrary()` dalam `domain.mjs` hanya bawa koleksi prompt; kunci `taipjeMyInfo` dan `taipjeLastValues` dalam `chrome.storage.local` tidak disandarkan (`backup.mjs` guna `exportLibrary`). Komputer rosak = koleksi selamat (ada folder sandaran) tetapi usaha menaip maklumat diri hilang senyap. Bercanggah dengan kekangan "data pengguna mesti selamat merentas perubahan".
+3. **Kemas kini templat tidak sampai kepada pengguna sedia ada.** `initialState()` hanya jalan pada pemasangan pertama; import pakej melangkau pintasan yang sudah ada. Bila pakej sekolah/universiti ditambah baik dalam versi baharu, pengguna lama kekal dengan versi lama selamanya tanpa notis. Pemilik-pembangun tidak akan perasan kerana baginya koleksi sentiasa segar.
+4. **PC sekolah berkongsi satu profil Chrome.** `chrome.storage.local` ikut profil; dua guru satu profil = satu koleksi bercampur, satu folder sandaran. Bukan bug, tetapi realiti sekolah Malaysia yang tidak pernah dinyatakan dalam UX (tiada amaran atau nasihat "komputer berkongsi").
+5. **Label toggle "SafePrompt" bahasa Inggeris dalam UI BM.** Kecil, tetapi satu-satunya kawalan keselamatan pengguna diberi nama yang separuh difahami oleh pengguna bukan teknikal.
+6. **Model 11.5 MB pada PC lama.** Offscreen dimuatkan bagi setiap semakan pertama; sekolah dengan Chrome 116 dan RAM 4GB mungkin rasa lambat pertama kali. Tiada isyarat "sedang muatkan model — mungkin ambil masa".
+
+#### Kos (lensa implementation readiness + structural)
+
+- **Sangat murah (data/kandungan sahaja):** pakej templat pejabat; subtitle BM pada toggle; baris "semakan ini untuk teks BM/English" dalam panel; nota "komputer berkongsi" dalam Manager.
+- **Murah (UI kecil):** skrin onboarding pilihan audiens (guru/pelajar/pejabat) yang cadangkan pakej; panduan gerak isyarat `/` pada kali pertama.
+- **Sederhana (sentuh domain):** penghantaran kemas kini pakej (medan versi templat, langkau hanya jika pintasan sama-versi); eksport opt-in yang sertakan Maklumat saya (perlu keputusan schemaVersion — lihat Alternatif).
+- **Mahal / ditolak:** rules + model bahasa Mandarin/Tamil (kos data dan pengesahan sangat besar); profil berasingan per-audiens; pemprosesan teks >20,000 aksara berperingkat; sebarang awan/sinkronisasi.
+
+#### Sintesis inventive (kontradiksi dan penyelesaian)
+
+- **Semua-lokal vs. daya tahan data.** Semakin banyak data lokal bernilai (Maklumat saya), semakin besar kerugian senyap bila komputer berubah. Penyelesaian: "privasi secara lalai, portabiliti secara pilihan" — eksport kekal prompt-sahaja secara lalai; satu kotak pilihan jelas ("sertakan Maklumat saya — hanya nilai taip sendiri") memindahkan keputusan kepada pengguna. Tiada permission, tiada rangkaian.
+- **Kejujuran vs. kepercayaan.** Janji "semakan lokal" berdiri atas kepercayaan, tetapi panel memberi isyarat selamat palsu pada skrip bukan-Latin. Penyelesaian termurah bukan engine baharu — sebaris keterbukaan dalam panel mengenai skop bahasa. Kejujuran lebih murah daripada keupayaan, dan menjaga janji utama produk.
+- **Satu koleksi, banyak topi.** Pengguna yang sama mungkin guru, pelajar separuh masa dan setiausaha jawatankuasa. Jangan bina mod berasingan (YAGNI); konvensyen pintasan sebagai ruang nama (`/rph-*`, `/fyp-*`, `/pej-*`) + kategori sedia ada memadai; dokumentasikan sahaja konvensyen ini dalam pakej baharu.
+
+**Hasil Akhir Ideal (IFR):** seorang pengguna Malaysia apa pun topinya, buka ChatGPT pada PC sekolah 5 tahun lepas, taip `/`, jumpa prompt sesuai bidangnya dalam dua saat, tampal tanpa nama murid/klien, dan semua itu tanpa akaun, tanpa kos, tanpa data keluar dari peranti — dan bila komputer itu mati, tidak satu huruf usahanya hilang.
+
+---
+
+### Goals vs Non-Goals (Matlamat vs Bukan Matlamat)
+
+**Matlamat (cadangan untuk 0.8.0, tertakluk kelulusan pemilik)**
+
+1. **Pakej Pejabat Malaysia** (templat data-sahaja, corak `university-pack.mjs`): minit jabatan, e-mel rasmi, laporan mingguan, jawapan aduan, ucapan. Silang-audiens: kakitangan mendapat titik masuk; guru pentadbir dan pelajar latihan industri turut guna.
+2. **Onboarding pilihan audiens + panduan `/`**: kali pertama buka Manager, tanya "Anda guru / pelajar / pejabat?" dan cadangkan pakej; satu baris besar mengajar gerak isyarat `/`. Silang-audiens penuh.
+3. **Kejujuran skop bahasa dalam panel SafePrompt**: baris kecil "Semakan meliputi teks BM/English (aksara Latin). Teks lain (cth. Mandarin/Tamil) tidak disemak sepenuhnya." Kos hampir sifar; menjaga kepercayaan.
+4. **Eksport opt-in Maklumat saya** (keputusan schemaVersion berasingan — lihat Alternatif 3).
+5. **Mekanisma kemas kini templat** supaya pakej baik pulih sampai kepada pengguna lama (paling ringkas: dialog "2 templat pakej sekolah dikemas kini — tambah?" yang guna pintasan baharu, bukan menimpa).
+
+**Bukan Matlamat**
+
+1. Sokongan pengesanan Mandarin/Tamil (engine baharu) — terlalu mahal sekarang; cukup dengan keterbukaan skop.
+2. Sinkronisasi awan, akaun, atau sebarang endpoint/rangkaian baharu — kekangan pemilik, dan reka bentuk penyelesaian konflik belum wujud.
+3. Mod UI berasingan per audiens atau sistem profil berbilang pengguna — kompleksiti tanpa bukti keperluan.
+4. Pemeterapan telemetry atau analitik penggunaan berpusat untuk "mengukur nilai" — stat `uses` per-prompt sedia ada memadai dan kekal lokal.
+5. Peningkatan model NER (Stage B terdahulu) — masih terikat pengesahan data 264 contoh, audit lesen dan kelulusan pemilik.
+6. Sebarang langkah penerbitan Web Store tanpa arahan eksplisit pemilik.
+
+---
+
+### Alternatives Weighed (Alternatif yang Ditimbang)
+
+1. **Bina pakej pejabat vs. tunggu permintaan.** Menunggu bermakna audiens ketiga kekal sebagai penyokong pasif; membinanya murah (fail data + satu butang Manager, sifar coupling baharu kerana corak sama sudah wujud). Diterima — dengan pegangan struktur: pakej kekal data-sahaja, tiada logik dalam fail templat.
+2. **Onboarding penuh (wizard berbilang langkah) vs. satu pilihan + satu baris.** Wizard menimbang UX dan berisiko ganggu; satu pilihan audiens + cadangan pakej + baris "taip / di laman AI" menutup 90% keperluan penemuan. Pilih yang ringkas.
+3. **Sertakan Maklumat saya dalam eksport lalai vs. opt-in vs. tidak.** Lalai menjejaskan janji "eksport = koleksi prompt sahaja" dan sebarang perkongsian fail ekspor membocorkan data diri secara tidak sengaja (guru hantar fail sandaran kepada rakan sekerja). Diterima: opt-in dengan label jelas; menuntut kenaikan `schemaVersion` kepada 2 bersama rancangan migrasi (baca-versi-lama) — keputusan pemilik, jangan dilakukan dalam gelap.
+4. **Keterbukaan skop bahasa vs. senyap.** Senyap mengekalkan ilusi keupayaan; keterbukaan menjaga kepercayaan pada kos satu baris teks. Diterima keterbukaan. (Alternatif mahal — engine bahasa baharu — ditolak.)
+5. **Kemas kini templat melalui pintasan baharu vs. menimpa versi sedia ada.** Menimpa melanggar prinsip "rekod pengguna tidak ditimpa" dalam `domain.mjs`. Diterima: templat baik pulih datang sebagai pintasan baharu (cth. `/rph-struktur-2`) atau dialog tambah, kekal selamat dengan import sedia ada.
+6. **Amaran "komputer berkongsi" vs. tiada.** Realiti sekolah; satu nota dalam Manager (bukan pop-up) cukup. Diterima sebagai nota statik.
+
+---
+
+### Key Decisions & Staging (Keputusan Utama & Perancangan)
+
+**Keputusan untuk pengesahan pemilik (CikguIK) sebelum fasa reka bentuk (egm-draft):**
+
+| # | Keputusan | Cadangan |
+|---|---|---|
+| D9 | Bina Pakej Pejabat 0.8.0? | Ya — fail data + butang Manager, 8–12 templat BM rasmi |
+| D10 | Onboarding pilihan audiens di Manager? | Ya — satu dialog pertama kali: guru/pelajar/pejabat + panduan `/` |
+| D11 | Baris keterbukaan skop bahasa dalam panel SafePrompt? | Ya — teks tetap pendek, BM |
+| D12 | Eksport opt-in "Maklumat saya" (perlu schemaVersion 2 + migrasi)? | Ya, tetapi sebagai kerja berasingan dengan rancangan migrasi bertulis; bukan dalam gelap |
+| D13 | Mekanisma kemas kini templat (pintasan baharu vs dialog tambah)? | Dialog tambah dengan pintasan baharu; jangan timpa rekod pengguna |
+
+**Staging:**
+
+- **Langkah 1 (termurah, silang-audiens terluas):** Pakej Pejabat + baris skop bahasa + subtitle BM toggle. Ujian: suite 148 kekal hijau + ujian baharu untuk import pakej.
+- **Langkah 2:** Onboarding audiens + panduan `/` (UI Manager sahaja, tiada perubahan domain).
+- **Langkah 3:** Kemas kini templat (D13) — ujian import dengan pintasan berulang.
+- **Langkah 4 (berasingan, keputusan D12):** schemaVersion 2 untuk eksport Maklumat saya opt-in; wajib disertai rancangan migrasi baca-v1 dan ujian TDD.
+- **Ditunda (pintu pemilik):** sebarang bahasa bukan-Latin, awan, penerbitan Web Store, fine-tune model.
+
+**Status pengulas:** 7 lensa selesai (design critic, codebase details, zoom out, comprehension, implementation readiness, structural, inventive catalyst — mod BRAINSTORM, masing-masing dengan penemuan). Lensa inventive mengesahkan tiga kontradiksi sebenar dengan penyelesaian (di atas).
